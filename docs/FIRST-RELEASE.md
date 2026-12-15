@@ -17,7 +17,7 @@ Windows 11, 2026-11-28. PASS / GAP (needs a decision) / FIXED (on this branch, n
 | 9 | cargo-deny | PASS | `cargo deny check`: advisories, bans, licences, sources ok (one warning: unused `Zlib` allowance) |
 | 10 | Yank policy | FIXED (proposal) | none existed. Proposed: yank a version only for a build failure, a soundness bug, or a wrong result (a result the contract in `docs/CONTRACT.md` forbids); never for style, MSRV or docs; every yank gets a CHANGELOG line and a fixed release. Needs PM approval |
 | 11 | Version | PASS (ruled) | `0.2.2` as on `main` is fine for the first release (PM ruling via pm-ants 2026-11-28). The MSRV raise is in the CHANGELOG "Unreleased" entry; the PM allocates the final number |
-| 12 | Patent sweep | GAP (not this task) | `docs/PATENT-SWEEP.md`: every verdict single source; three patents want a second reader. Whether it gates publish is the PM's call |
+| 12 | Patent sweep | GAP (not this task) | Records kept outside this repository: every verdict single source; three documents want a second reader. Whether it gates publish is the PM's call |
 
 ## Fresh-eyes trial (item 2)
 
