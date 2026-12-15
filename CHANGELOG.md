@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 - 2026-12-15 (allocated by pm-assist; repository hygiene; no `src` change)
+
+- HANDOFF.md is no longer tracked (it is lane state, now in .gitignore).
+
 ## 0.2.4 - 2026-12-15 (allocated by pm-assist; docs only; no `src` change)
 
 - Docs: ROADMAP rows 5 and 6 and the FIRST-RELEASE row updated; the patent record is kept outside this repository.
