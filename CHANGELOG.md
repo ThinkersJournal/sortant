@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 - 2026-12-15 (allocated by pm-assist; docs only; no `src` change)
+
+- Docs: ROADMAP rows 5 and 6 and the FIRST-RELEASE row updated; the patent record is kept outside this repository.
+
 ## 0.2.3 - 2026-11-27 (allocated by pm-assist; first-release readiness; docs, CI and metadata only; no `src` behaviour change)
 
 - README: inline `fuse` example, method and option names, dependency line; the README's code blocks are now doctests.
