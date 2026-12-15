@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 - 2026-12-15 (allocated by pm-assist; tooling docstring; no `src` change)
+
+- tools/epo-ops-claims.py: the docstring example uses a made-up number format.
+
 ## 0.2.5 - 2026-12-15 (allocated by pm-assist; repository hygiene; no `src` change)
 
 - HANDOFF.md is no longer tracked (it is lane state, now in .gitignore).
