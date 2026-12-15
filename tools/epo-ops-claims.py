@@ -2,7 +2,7 @@
 """Compare Google Patents claim text with EPO OPS claim text, claim by claim.
 usage: with-secret EPO_OPS_CONSUMER_KEY ... -- with-secret EPO_OPS_CONSUMER_SECRET ... -- \
        python tools/epo-ops-claims.py OUTDIR  GOOGLE_NUM:DOCDB [...]
-  e.g. US8838606B1:US.8838606.B1   US2025/0094398A1 is spelled US2025094398A1:US.20250094398.A1
+  e.g. USnnnnnnnB1:US.nnnnnnn.B1   a publication US2099/0000000A1 is spelled US2099000000A1:US.20990000000.A1 (made-up format example)
 Reads EPO_OPS_CONSUMER_KEY / EPO_OPS_CONSUMER_SECRET from the environment, never prints or writes them.
 Writes OUTDIR/<google>.ops.txt and .google.txt (claim text only) and prints a per-claim same/differs table.
 Normalises whitespace and leading claim numbering only. Stdlib only. Needs tools/patent-claims.py beside it (or on ..)."""
