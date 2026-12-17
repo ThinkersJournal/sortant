@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.11 - 2026-12-17 (allocated by pm-assist; README only, not breaking)
+
+- README only: published status and the crates.io dependency line. No code change.
+
 ## 0.2.10 - 2026-12-17 (allocated by pm-assist; release enablement, not breaking)
 
 - Cargo.toml: removes `publish = false` so the crate can be published (first release approved, board 687 A, per docs/FIRST-RELEASE.md). No code change.
