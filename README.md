@@ -60,12 +60,30 @@ The result is `Fused { items, conflicts }`: `items` is `(id, score)` best first,
 `force` (vetoed). An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
+An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
+
+```rust
+use sortant::fuse::{Options, RankMethod, Ranked, fuse};
+
+let lists = [Ranked::new(vec!["a", "b"]), Ranked::new(vec!["b", "c"])];
+let options = Options::new().veto(["b"]).force(["b"]);
+let fused = fuse(&lists, &RankMethod::Rrf { k: 60.0 }, &options).unwrap();
+assert_eq!(fused.conflicts, ["b"]);
+assert!(fused.items.iter().all(|(id, _)| *id != "b"));
+```
+
 Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) take `Scored` lists of `(id, f64)` and normalise
 different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Ids need only be
 `Clone + Eq + Hash`; bad input is a typed `FuseError`, never a panic. Full API: `cargo doc --open`.
 
-**Dependency.** Not yet on crates.io (the name is reserved by a `0.0.0` placeholder): until the first release, depend on it
-with `sortant = { git = "https://github.com/ThinkersJournal/sortant" }`. Minimum Rust version 1.89 (library and tests).
+**Dependency.** sortant is **not on crates.io yet** (the name is reserved by a `0.0.0` placeholder, which has no code). Until the first
+release, depend on the repository, and pin a commit so a build cannot change under you:
+
+```toml
+sortant = { git = "https://github.com/ThinkersJournal/sortant", rev = "<a commit SHA from the repository>" }
+```
+
+Leave `rev` out to follow the default branch. Minimum Rust version 1.89 (library and tests).
 
 **Origin and credit.** See `NOTICE` and `PROVENANCE.md` for the pinned upstream, the per-file derivation table and
 what was changed.
