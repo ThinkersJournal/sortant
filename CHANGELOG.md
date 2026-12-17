@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.10 - 2026-12-17 (allocated by pm-assist; release enablement, not breaking)
+
+- Cargo.toml: removes `publish = false` so the crate can be published (first release approved, board 687 A, per docs/FIRST-RELEASE.md). No code change.
+
 ## 0.2.9 - 2026-12-17 (allocated by pm-assist; docs only; not breaking)
 
 - Docs: `docs/AUDIT-NOTES.md` (portfolio dispositions), FIRST-RELEASE re-read (items 5/7/10) and first-release approval note; README argument types, `conflicts` example (doctest) and plain dependency text; `tools/epo-ops-claims.py` SPDX header.
