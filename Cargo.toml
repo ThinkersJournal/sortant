@@ -9,7 +9,6 @@ repository = "https://github.com/ThinkersJournal/sortant"
 readme = "README.md"
 keywords = ["rank-fusion", "rrf", "search", "ranking", "retrieval"]
 categories = ["algorithms", "science"]
-publish = false
 
 [dependencies]
 
