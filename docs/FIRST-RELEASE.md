@@ -34,3 +34,20 @@ from the README alone** (it needed `cargo doc`). Stuck points, all fixed in this
 
 Limits: one trial, one agent, a path dependency instead of crates.io; the second program was checked against the
 README's new text only by the doctest, not by a second fresh reader.
+
+## Re-read at 0.2.8 (2026-12-17, `origin/main` 6e93579)
+
+Rows 5, 7 and 10 re-read against `main`; nothing was published or changed in `Cargo.toml`.
+
+- **5 Crate metadata: PASS.** `description`, `license`, `repository`, `readme`, `keywords`, `categories`, `edition`,
+  `rust-version` set. `homepage` and `documentation` stay unset on purpose: docs.rs is the default documentation URL and
+  the repository is the homepage; set them only if the PM wants them different. `[dependencies]` is empty, so no
+  `[package.metadata.docs.rs]` is needed (no features).
+- **7 Dependencies: PASS.** `proptest` lock 1.12.0 = crates.io latest at the 2026-12-17 audit. `rankops =0.3.0` is the
+  deliberate oracle pin (latest 0.5.1), stated in the README (opening paragraph) and in a `Cargo.toml` comment. `serde`
+  is only transitive (lock 1.0.230 since #16); `serde_json` is not in the lock.
+- **10 Yank policy: still a PROPOSAL, not approved.** Text as in the table above: yank only for a build failure, a
+  soundness bug or a wrong result under `docs/CONTRACT.md`; never for style, MSRV or docs; every yank gets a CHANGELOG
+  line and a fixed release. It binds nothing until the PM approves it. Nothing in the lane's work waits on it.
+- **Is it meant to publish?** Yes (lane answer to pm-ants, 2026-12-17); `publish = false` stays until the PM and
+  CireSnave decide the name and the `0.0.0` placeholder.
