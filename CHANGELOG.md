@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 - 2026-12-17 (allocated by pm-assist; CI only; not breaking)
+
+- CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
+
 ## 0.2.6 - 2026-12-15 (allocated by pm-assist; tooling docstring; no `src` change)
 
 - tools/epo-ops-claims.py: the docstring example uses a made-up number format.
