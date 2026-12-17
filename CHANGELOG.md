@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (the PM allocates the number; docs, CI and lock only; no `src` change)
+
+- README: score-list example (a doctest), result shape (`items`, `conflicts`), missing-id rule, unit variants.
+- CI: the `portfolio` job and the `deny` action pin coderipper 0.52.7 (`28e8dec`; no `v0.52.7` tag exists).
+- Cargo.lock refresh (serde 1.0.230; serde_json is not in the lock).
+- `docs/WRAPPERS-DESIGN.md`: design note for the remaining method wrappers (ROADMAP row 5), no wrappers added.
+
 ## 0.2.7 - 2026-12-17 (allocated by pm-assist; CI only; not breaking)
 
 - CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
