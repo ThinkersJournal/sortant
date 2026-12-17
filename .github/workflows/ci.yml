@@ -88,10 +88,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ciresnave/coderipper/.github/actions/cargo-deny@28e8dec6ee5376835ad7f76ca94dec315a8232a7 # coderipper main after v0.52.4 (cargo-deny 0.20.2, SHA-256 checked)
+      - uses: ciresnave/coderipper/.github/actions/cargo-deny@28e8dec6ee5376835ad7f76ca94dec315a8232a7 # coderipper 0.52.7 (untagged main commit; cargo-deny 0.20.2, SHA-256 checked)
 
   # Advisory only (CireSnave 2026-10-23): not a required check.
   portfolio:
     permissions:
       contents: read
-    uses: ciresnave/coderipper/.github/workflows/portfolio.yml@2cd65692f275eb5a18138f4d507da69428266253 # coderipper v0.52.4
+    uses: ciresnave/coderipper/.github/workflows/portfolio.yml@28e8dec6ee5376835ad7f76ca94dec315a8232a7 # coderipper 0.52.7 (untagged main commit)
