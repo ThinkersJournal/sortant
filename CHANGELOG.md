@@ -1,11 +1,14 @@
 # Changelog
 
+## 0.2.9 - 2026-12-17 (allocated by pm-assist; docs only; not breaking)
+
+- Docs: `docs/AUDIT-NOTES.md` (portfolio dispositions), FIRST-RELEASE re-read (items 5/7/10) and first-release approval note; README argument types, `conflicts` example (doctest) and plain dependency text; `tools/epo-ops-claims.py` SPDX header.
+
 ## 0.2.8 - 2026-12-17 (allocated by pm-assist; docs, CI and lock only; not breaking)
 
 - README: score-list example (a doctest), result shape (`items`, `conflicts`), missing-id rule, unit variants.
 - CI: the `portfolio` job and the `deny` action pin coderipper 0.52.7 (`28e8dec`; no `v0.52.7` tag exists).
 - Cargo.lock refresh (serde 1.0.230; serde_json is not in the lock).
-- Docs: `docs/AUDIT-NOTES.md` (portfolio dispositions), FIRST-RELEASE re-read (items 5/7/10) and first-release approval note; README argument types, `conflicts` example (doctest) and plain dependency text; `tools/epo-ops-claims.py` SPDX header.
 - `docs/WRAPPERS-DESIGN.md`: design note for the remaining method wrappers (ROADMAP row 5), no wrappers added.
 
 ## 0.2.7 - 2026-12-17 (allocated by pm-assist; CI only; not breaking)
