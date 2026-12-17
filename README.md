@@ -1,6 +1,6 @@
 # sortant
 
-Rank fusion: combine several ranked lists into one decision. Work in progress; not published (`publish = false`).
+Rank fusion: combine several ranked lists into one decision. Published on crates.io; the 0.x versions may still change the API.
 
 **What exists today.** `sortant::fuse`: one entry point, `fuse(lists, &method, &Options)`, over ranked or scored lists, with
 typed errors, f64 arithmetic that is bit-identical across platforms, a total tie-break order, no dependencies and no
@@ -53,13 +53,14 @@ assert_eq!(fused.items.len(), 3);
 ```
 
 `top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError` (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
-`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`). Min-max
+`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
 (`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
-use up slots. `conflicts` holds the ids named in both `veto` and `force` (vetoed). An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
+use up slots. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
+fused score, so scores need not fall steadily down `items`. An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
@@ -78,14 +79,13 @@ Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) t
 different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Ids need only be
 `Clone + Eq + Hash`; bad input is a typed `FuseError`, never a panic. Full API: `cargo doc --open`.
 
-**Dependency.** sortant is **not on crates.io yet** (the name is reserved by a `0.0.0` placeholder, which has no code). Until the first
-release, depend on the repository, and pin a commit so a build cannot change under you:
+**Dependency.** `cargo add sortant`, or in `Cargo.toml`:
 
 ```toml
-sortant = { git = "https://github.com/ThinkersJournal/sortant", rev = "<a commit SHA from the repository>" }
+sortant = "0.2"
 ```
 
-Leave `rev` out to follow the default branch. Minimum Rust version 1.89 (library and tests).
+Minimum Rust version 1.89 (library and tests). The crate has no dependencies.
 
 **Origin and credit.** See `NOTICE` and `PROVENANCE.md` for the pinned upstream, the per-file derivation table and
 what was changed.
