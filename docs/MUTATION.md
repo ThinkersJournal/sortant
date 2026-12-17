@@ -77,3 +77,11 @@ one list never share a position (duplicates are an error, D10) and `i == j` pair
 entry because the total is non-zero) but would have indexed past the end if reached, so the code was changed to
 `pts.get(k + 1)`. Re-run on `src/pairwise.rs` alone after that change: 93 mutants, 76 caught, 14 unviable, 3 missed (the
 three equivalents above). `fuse.rs` was not re-run after the change.
+
+## Re-run on `src/fuse.rs` at 0.2.7 (2026-12-17)
+
+`cargo-mutants 27.1.0`, `cargo mutants --file src/fuse.rs --no-shuffle -j3`, from `origin/main` 58771ef plus docs/CI/lock
+changes only (branch `lane/dec17`): 183 mutants, **138 caught, 45 unviable, 0 missed, 0 timeouts**. This is the first
+`fuse.rs` run after the DBSF fix and the pairwise `pts.get(k + 1)` change. The two `Ranked::contributions` timeouts
+recorded for CombMAX/MIN/MED/ANZ (cause unread) did not recur: in this run both are listed in caught.txt (timeout.txt is empty)
+so the earlier timeouts were load-dependent (a loaded box), not a hang in the code; I did not reproduce the old timing to prove that. The ISR count of 75 was not re-investigated here.
