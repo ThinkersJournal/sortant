@@ -46,8 +46,8 @@ Rows 5, 7 and 10 re-read against `main`; nothing was published or changed in `Ca
 - **7 Dependencies: PASS.** `proptest` lock 1.12.0 = crates.io latest at the 2026-12-17 audit. `rankops =0.3.0` is the
   deliberate oracle pin (latest 0.5.1), stated in the README (opening paragraph) and in a `Cargo.toml` comment. `serde`
   is only transitive (lock 1.0.230 since #16); `serde_json` is not in the lock.
-- **10 Yank policy: still a PROPOSAL, not approved.** Text as in the table above: yank only for a build failure, a
-  soundness bug or a wrong result under `docs/CONTRACT.md`; never for style, MSRV or docs; every yank gets a CHANGELOG
-  line and a fixed release. It binds nothing until the PM approves it. Nothing in the lane's work waits on it.
+
+**Item 10, yank policy: decision paragraph (needs PM approval).** I propose a written rule that a published version is yanked only for a build failure, a soundness bug, or a wrong result under `docs/CONTRACT.md`, and never for style, MSRV or docs, with every yank recorded in the CHANGELOG and followed by a fixed release. The options are: (a) that rule; (b) yank only for soundness and build failures, leaving wrong results to a fixed release (fewer yanks, but users on a wrong result are not warned by cargo); (c) no policy, deciding case by case (nothing to write, but each case costs a PM decision and surprises users). The rule in (a) costs one paragraph and a CHANGELOG line per yank; (b) costs the same and warns less; (c) costs nothing now and most later. I recommend (a), because this crate's contract is bit-identical, deterministic output, so a wrong result is the defect users most need to be warned about. Nothing in the first release waits on it: the crate stays `publish = false`, and the policy only needs to exist before a version is published.
+
 - **Is it meant to publish?** Yes (lane answer to pm-ants, 2026-12-17); `publish = false` stays until the PM and
   CireSnave decide the name and the `0.0.0` placeholder.
