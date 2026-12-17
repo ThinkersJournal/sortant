@@ -37,6 +37,25 @@ let options = Options::new().weights(vec![2.0, 1.0, 1.0]).veto(["b"]);
 let fused = fuse(&lists, &RankMethod::Rrf { k: 60.0 }, &options).unwrap();
 ```
 
+Scored lists (BM25 next to cosine, say) go through the same entry point. `Scored::new(vec![(id, f64)])` builds a list; the
+`ScoreMethod` variant names the normaliser, there is no separate argument: `Weighted`, `CombSum` and `CombMnz` min-max each list,
+`Dbsf` uses mean and standard deviation, `Standardized { clip_min, clip_max }` uses clamped z-scores, and `CombMax`, `CombMin`,
+`CombMed`, `CombAnz` combine raw scores. Everything is in `sortant::fuse`.
+
+```rust
+use sortant::fuse::{Options, ScoreMethod, Scored, fuse};
+
+let bm25 = Scored::new(vec![("a", 12.0), ("b", 7.5), ("c", 1.0)]);
+let cosine = Scored::new(vec![("b", 0.9), ("c", 0.4)]);
+let options = Options::new().weights(vec![2.0, 1.0]);
+let fused = fuse(&[bm25, cosine], &ScoreMethod::CombSum, &options).unwrap();
+assert_eq!(fused.items.len(), 3);
+```
+
+The result is `Fused { items, conflicts }`: `items` is `(id, score)` best first, `conflicts` the ids named in both `veto` and
+`force` (vetoed). An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
+(`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
+
 Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) take `Scored` lists of `(id, f64)` and normalise
 different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Ids need only be
 `Clone + Eq + Hash`; bad input is a typed `FuseError`, never a panic. Full API: `cargo doc --open`.
