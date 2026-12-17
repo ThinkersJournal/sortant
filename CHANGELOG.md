@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (the PM allocates the number; docs, CI and lock only; no `src` change)
+## 0.2.8 - 2026-12-17 (allocated by pm-assist; docs, CI and lock only; not breaking)
 
 - README: score-list example (a doctest), result shape (`items`, `conflicts`), missing-id rule, unit variants.
 - CI: the `portfolio` job and the `deny` action pin coderipper 0.52.7 (`28e8dec`; no `v0.52.7` tag exists).
