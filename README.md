@@ -2,7 +2,7 @@
 
 Rank fusion: combine several ranked lists into one decision. Published on crates.io; the 0.x versions may still change the API.
 
-**What exists today.** `sortant::fuse`: one entry point, `fuse(lists, &method, &Options)`, over ranked or scored lists, with
+**What exists today.** The module `sortant::fuse` holds one entry point, the function `fuse(lists, &method, &Options)`, over ranked or scored lists, with
 typed errors, f64 arithmetic that is bit-identical across platforms, a total tie-break order, no dependencies and no
 `unsafe`. Rank methods: RRF, ISR, RBC, Borda, Condorcet, Copeland, median rank. Score methods: weighted, CombSUM, CombMNZ,
 CombMAX/MIN/MED/ANZ, DBSF, standardised. Two-list wrappers `rrf`, `borda`, `weighted`, `combsum`, `combmnz`. Every method is
@@ -52,7 +52,7 @@ let fused = fuse(&[bm25, cosine], &ScoreMethod::CombSum, &options).unwrap();
 assert_eq!(fused.items.len(), 3);
 ```
 
-`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError` (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
+`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError` (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
 `DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
