@@ -52,6 +52,10 @@ let fused = fuse(&[bm25, cosine], &ScoreMethod::CombSum, &options).unwrap();
 assert_eq!(fused.items.len(), 3);
 ```
 
+`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Min-max
+normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
+scores are all equal normalises to 0.5).
+
 The result is `Fused { items, conflicts }`: `items` is `(id, score)` best first, `conflicts` the ids named in both `veto` and
 `force` (vetoed). An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
