@@ -52,12 +52,14 @@ let fused = fuse(&[bm25, cosine], &ScoreMethod::CombSum, &options).unwrap();
 assert_eq!(fused.items.len(), 3);
 ```
 
-`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Min-max
+`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError` (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
+`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`). Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 
-The result is `Fused { items, conflicts }`: `items` is `(id, score)` best first, `conflicts` the ids named in both `veto` and
-`force` (vetoed). An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
+The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
+(`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
+use up slots. `conflicts` holds the ids named in both `veto` and `force` (vetoed). An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
