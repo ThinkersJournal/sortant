@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Eric Evans. SPDX-License-Identifier: MIT OR Apache-2.0
 """Compare Google Patents claim text with EPO OPS claim text, claim by claim.
 usage: with-secret EPO_OPS_CONSUMER_KEY ... -- with-secret EPO_OPS_CONSUMER_SECRET ... -- \
        python tools/epo-ops-claims.py OUTDIR  GOOGLE_NUM:DOCDB [...]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9 - 2026-12-17 (allocated by pm-assist; docs only; not breaking)
+
+- Docs: `docs/AUDIT-NOTES.md` (portfolio dispositions), FIRST-RELEASE re-read (items 5/7/10) and first-release approval note; README argument types, `conflicts` example (doctest) and plain dependency text; `tools/epo-ops-claims.py` SPDX header.
+
 ## 0.2.8 - 2026-12-17 (allocated by pm-assist; docs, CI and lock only; not breaking)
 
 - README: score-list example (a doctest), result shape (`items`, `conflicts`), missing-id rule, unit variants.
