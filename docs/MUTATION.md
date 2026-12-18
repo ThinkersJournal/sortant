@@ -85,3 +85,26 @@ changes only (branch `lane/dec17`): 183 mutants, **138 caught, 45 unviable, 0 mi
 `fuse.rs` run after the DBSF fix and the pairwise `pts.get(k + 1)` change. The two `Ranked::contributions` timeouts
 recorded for CombMAX/MIN/MED/ANZ (cause unread) did not recur: in this run both are listed in caught.txt (timeout.txt is empty)
 so the earlier timeouts were load-dependent (a loaded box), not a hang in the code; I did not reproduce the old timing to prove that. The ISR count of 75 was not re-investigated here.
+
+## Re-run of all four files at `--jobs 1` (2026-12-18)
+
+`cargo-mutants 27.1.0`, `cargo mutants --file src/fuse.rs --file src/norm.rs --file src/pairwise.rs --file src/error.rs
+--no-shuffle --jobs 1`, at `5e54b87` (0.2.10; `src/` is identical at 0.2.11). `CARGO_TARGET_DIR` unset, so the
+worktree's own `target/` (one job, nothing shared). 344 mutants: **278 caught, 59 unviable, 5 missed, 2 timeouts**
+(a timeout counts as detected). Reason for the run: the earlier runs used `-j2`/`-j3`, and a shared target dir can hide
+a miss at higher job counts.
+
+| File | Earlier run (jobs) | Now at jobs 1 |
+|---|---|---|
+| `fuse.rs` | 138 caught, 45 unviable, 0 missed, 0 timeouts (`-j3`, 2026-12-17) | 137 caught, 45 unviable, 0 missed, 1 timeout |
+| `norm.rs` | 42 caught, 2 missed of 44 (`-j3`, 2026-11-21) | 65 caught, 2 missed (67 mutants) |
+| `pairwise.rs` | 76 caught, 14 unviable, 3 missed (`-j3`, 2026-11-21) | 76 caught, 14 unviable, 3 missed |
+| `error.rs` | 3 timeouts and 4 missed were for the whole step-4 group (`-j2`) | 0 caught, 1 timeout (`FuseError` Display `Ok(Default::default())`) |
+
+No mutant recorded as caught is now missed, so nothing is corrected to missed. The 5 missed are exactly the
+equivalents already read: `norm.rs:24` `<` -> `<=` and `norm.rs:27` `>` -> `>=` (`min_max`), and `pairwise.rs:38`
+`<` -> `<=`, `pairwise.rs:39` `<` -> `<=` and the match guard `y < x` -> `true` (`preference_weights`). The one
+change in the fuse count is `Ranked::as_slice` -> `Vec::leak(Vec::new())`, caught before, now a timeout (still detected;
+it is load-dependent like the earlier `contributions` timeouts, not reproduced). The November runs did not record whether
+the target dir was shared: target-dir sharing not recorded. The norm and error counts differ from November because those
+files and their tests have changed since; the old per-file numbers are not like for like.

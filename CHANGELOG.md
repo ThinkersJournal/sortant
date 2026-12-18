@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.12 - 2026-12-18 (allocated by pm-assist; docs only, not breaking)
+
+- Docs only: MUTATION.md records a one-job re-run of all four files. No code change.
+
 ## 0.2.11 - 2026-12-17 (allocated by pm-assist; README only, not breaking)
 
 - README only: published status and the crates.io dependency line. No code change.
