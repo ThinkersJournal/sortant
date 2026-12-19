@@ -1036,6 +1036,33 @@ fn wrappers_equal_fuse() {
 }
 
 #[test]
+fn remaining_wrappers_equal_fuse() {
+    use crate::fuse::{combanz, combmax, combmed, combmin, condorcet, copeland, dbsf, median_rank};
+    let (ra, rb) = (r(&["x", "y", "w"]), r(&["y", "z", "x"]));
+    let (sa, sb) = (
+        s(&[("x", 3.0), ("y", 2.0), ("w", 1.0)]),
+        s(&[("y", 5.0), ("z", 1.0)]),
+    );
+    let o = Options::new();
+    for (got, m) in [
+        (condorcet(&ra, &rb), RankMethod::Condorcet),
+        (copeland(&ra, &rb), RankMethod::Copeland),
+        (median_rank(&ra, &rb), RankMethod::MedianRank),
+    ] {
+        assert_eq!(got, fuse(&[ra.clone(), rb.clone()], &m, &o));
+    }
+    for (got, m) in [
+        (dbsf(&sa, &sb), ScoreMethod::Dbsf),
+        (combmax(&sa, &sb), ScoreMethod::CombMax),
+        (combmin(&sa, &sb), ScoreMethod::CombMin),
+        (combmed(&sa, &sb), ScoreMethod::CombMed),
+        (combanz(&sa, &sb), ScoreMethod::CombAnz),
+    ] {
+        assert_eq!(got, fuse(&[sa.clone(), sb.clone()], &m, &o));
+    }
+}
+
+#[test]
 fn wrappers_report_errors() {
     use crate::fuse::{rrf, weighted};
     assert!(matches!(

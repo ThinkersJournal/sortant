@@ -1,6 +1,6 @@
 # Wrappers for the remaining methods: design note (ROADMAP row 5)
 
-Status: **not started; open when a consumer asks.** Nothing here changes the API.
+Status: **done for the parameter-free methods** (2026-12-20): `condorcet`, `copeland`, `median_rank`, `dbsf`, `combmax`, `combmin`, `combmed`, `combanz`. `isr`, `rbc` and `standardized` are not wrapped: each needs a constant (`k`, persistence, clip bounds) that would be an API decision, so callers use `fuse` with an explicit parameter.
 
 **Today.** `fuse(&lists, &method, &options)` covers every method (D1). Logic-free wrappers exist only for two-list
 `rrf`, `borda`, `weighted`, `combsum`, `combmnz` (`src/fuse.rs`).
