@@ -108,3 +108,22 @@ change in the fuse count is `Ranked::as_slice` -> `Vec::leak(Vec::new())`, caugh
 it is load-dependent like the earlier `contributions` timeouts, not reproduced). The November runs did not record whether
 the target dir was shared: target-dir sharing not recorded. The norm and error counts differ from November because those
 files and their tests have changed since; the old per-file numbers are not like for like.
+
+## Re-run of `sort.rs`, `order.rs`, `input.rs` at `--jobs 1` (2026-12-19)
+
+`cargo-mutants 27.1.0`, `cargo mutants --file src/<file>.rs --no-shuffle --jobs 1`, one file per run, at `ded9b47`
+(0.2.12), `CARGO_TARGET_DIR` unset (the worktree's own `target/`, nothing shared). These three files had no run since the
+2026-11-19 `-j2` group run.
+
+| File | Mutants | Caught | Unviable | Missed | Timeouts |
+|---|---|---|---|---|---|
+| `sort.rs` | 48 | 41 | 1 | 2 | 4 |
+| `order.rs` | 9 | 5 | 4 | 0 | 0 |
+| `input.rs` | 8 | 5 | 3 | 0 | 0 |
+
+`sort.rs` missed, by name: `sort.rs:22:17` `while width < n` -> `<=` and `sort.rs:24:21` `while start < n` -> `<=`. Both are
+the equivalents already read in the step 4 table (the extra pass or iteration merges two empty runs). `sort.rs` timeouts
+(detected): `sort.rs:28:21` `l < mid` -> `>` in the merge loop, `sort.rs:49:19` `start += 2 * width` -> `*=`,
+`sort.rs:49:24` `2 * width` -> `2 / width`, and `sort.rs:52:15` `width *= 2` -> `/=`; the last three are the ones the
+November table lists, `sort.rs:28:21` is new to the record and also never terminates or runs past the timeout. No
+surviving mutant is a real gap, so no test was added.
