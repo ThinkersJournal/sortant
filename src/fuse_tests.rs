@@ -345,6 +345,55 @@ fn rbc_golden_bit_patterns_at_ranks_0_1_100_1000() {
     assert_eq!(score(1000), 0x2baae88381bb546b);
 }
 
+fn bits_of(out: &crate::fuse::Fused<&'static str>, id: &str) -> u64 {
+    out.items.iter().find(|x| x.0 == id).unwrap().1.to_bits()
+}
+
+#[test]
+fn golden_bit_patterns_for_rank_methods_rrf_and_isr() {
+    // Produced outside Rust in IEEE-754 double arithmetic (Python floats), summing per list in list order:
+    // RRF adds 1 / (60 + rank) with 1-indexed rank, ISR adds 1 / sqrt(1 + pos) with 0-indexed pos.
+    let lists = [r(&["a", "b", "c"]), r(&["c", "a", "b"])];
+    let rrf = fuse(&lists, &RRF, &Options::new()).unwrap();
+    assert_eq!(bits_of(&rrf, "a"), 0x3fa0a6c92bff7560);
+    assert_eq!(bits_of(&rrf, "b"), 0x3fa062928c418a4a);
+    assert_eq!(bits_of(&rrf, "c"), 0x3fa0853aaffeef26);
+    let isr = fuse(&lists, &RankMethod::Isr { k: 1.0 }, &Options::new()).unwrap();
+    assert_eq!(bits_of(&isr, "a"), 0x3ffb504f333f9de6);
+    assert_eq!(bits_of(&isr, "b"), 0x3ff48d22d607b774);
+    assert_eq!(bits_of(&isr, "c"), 0x3ff93cd3a2c8198e);
+}
+
+#[test]
+fn golden_bit_patterns_for_score_methods() {
+    // Produced outside Rust in IEEE-754 double arithmetic (Python floats) with the formulas of the method docs:
+    // min-max, or z-scores from the mean and population standard deviation, summed per list in list order.
+    let lists = [
+        s(&[("a", 3.0), ("b", 2.0), ("c", 1.0)]),
+        s(&[("b", 9.0), ("c", 3.0)]),
+    ];
+    let go = |m: &ScoreMethod| fuse(&lists, m, &Options::new()).unwrap();
+    let combsum = go(&ScoreMethod::CombSum);
+    assert_eq!(bits_of(&combsum, "a"), 0x3ff0000000000000);
+    assert_eq!(bits_of(&combsum, "b"), 0x3ff8000000000000);
+    assert_eq!(bits_of(&combsum, "c"), 0x0000000000000000);
+    let weighted = go(&ScoreMethod::Weighted);
+    assert_eq!(bits_of(&weighted, "a"), 0x3fe0000000000000);
+    assert_eq!(bits_of(&weighted, "b"), 0x3fe8000000000000);
+    assert_eq!(bits_of(&weighted, "c"), 0x0000000000000000);
+    let dbsf = go(&ScoreMethod::Dbsf);
+    assert_eq!(bits_of(&dbsf, "a"), 0x3fe6882f5c030b0f);
+    assert_eq!(bits_of(&dbsf, "b"), 0x3ff2aaaaaaaaaaaa);
+    assert_eq!(bits_of(&dbsf, "c"), 0x3fe4227b4ea79f9c);
+    let std = go(&ScoreMethod::Standardized {
+        clip_min: -3.0,
+        clip_max: 3.0,
+    });
+    assert_eq!(bits_of(&std, "a"), 0x3ff3988e1409212e);
+    assert_eq!(bits_of(&std, "b"), 0x3ff0000000000000);
+    assert_eq!(bits_of(&std, "c"), 0xc001cc470a049097);
+}
+
 #[test]
 fn bad_rbc_persistence_is_invalid_config() {
     for p in [
