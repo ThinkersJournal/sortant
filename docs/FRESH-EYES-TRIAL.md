@@ -12,12 +12,13 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 | 5 | main `da1c0f5` | path | pass; the written expectations (items e, a, b; conflicts c) matched | 1781 s |
 | 6 | crates.io 0.2.10 (old README text) | `sortant = "0.2.10"` | pass; built first try, 4.9 s build | 6098 s |
 | 7 | `6138855` (merged as 0.2.11) | path | pass; all four expectations matched, no wrong or stale statement | 3667 s |
+| 8 | `2aa7e8a` (0.2.12 plus the `force` sentence) | path | pass; compiled and ran first try, build 3.38 s; all five written expectations matched, including `force` of an unknown id (`Ok`, items unchanged, `conflicts` empty) | 7621 s |
 
 (Trial 2 was a run where the build never started because of the slot queue; it is not counted.)
 
 ## Open points the trials raised
 
-- `force` of an id in no list: ignored (now in the README).
+- `force` of an id in no list: ignored (now in the README). Trial 8 suggests one more clause: it is `Ok`, not an error, and `conflicts` stays empty.
 - `top_k` smaller than the number of forced ids: not described in the README.
 - The `Display` text of `FuseError` is not shown.
 - Whether `veto`/`force` ids may be `&str` or must be `String` is not stated.
