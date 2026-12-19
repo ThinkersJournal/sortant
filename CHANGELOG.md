@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.13 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
+
+- Docs only: README states how `force` and `top_k` interact; ROADMAP, the fresh-eyes record (trial 8) and MUTATION.md updated. No code change.
+
 ## 0.2.12 - 2026-12-18 (allocated by pm-assist; docs only, not breaking)
 
 - Docs only: MUTATION.md records a one-job re-run of all four files. No code change.
