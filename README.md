@@ -60,7 +60,7 @@ scores are all equal normalises to 0.5).
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
 (`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
 use up slots. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
-fused score, so scores need not fall steadily down `items`. An id missing from a list contributes 0 from it. Method variants without parameters are unit variants
+fused score, so scores need not fall steadily down `items`. An id missing from a list contributes 0 from it. A `force` id that is in none of the lists adds nothing to `items`. Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
