@@ -10,15 +10,8 @@ log of the #16 run (2026-12-17), not from the summary.
 
 Re-read this table against the next `portfolio` log; a new Medium or higher finding gets a row here.
 
-## `sort_scored` options (draft for the PM; 2026-12-20)
+## `sort_scored`: kept `pub` (2026-12-20)
 
-`sort_scored` (`src/order.rs`) is `pub`, and only its own unit tests call it; the fuse path sorts another way. Options:
-
-1. **Keep it `pub` (no change).** No version cost. It stays a documented helper, and the crate keeps a public item nothing
-   in it uses.
-2. **Narrow to `pub(crate)`.** An API change: any outside caller breaks, so it needs a version bump chosen by the PM
-   (0.x minor at least). The module is already internal if `order` is not re-exported; check `src/lib.rs` before choosing.
-3. **Delete it and its unit tests.** Same version cost as option 2, and removes the unused code. The sort is then covered
-   only through `fuse`.
-
-Recommendation: option 1 until a real caller or complaint appears; revisit when the next breaking change is allocated.
+`sort_scored` (`src/order.rs`) is `pub`, and only its own unit tests call it; the fuse path sorts another way. Ruling
+(pm-ants, design): kept `pub`; narrowing considered, not done. Narrowing to `pub(crate)` or deleting it would be a breaking
+change needing a PM-allocated version, and keeping it costs nothing. Revisit at the next breaking change.
