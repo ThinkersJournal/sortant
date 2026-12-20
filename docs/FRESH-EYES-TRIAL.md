@@ -13,6 +13,8 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 | 6 | crates.io 0.2.10 (old README text) | `sortant = "0.2.10"` | pass; built first try, 4.9 s build | 6098 s |
 | 7 | `6138855` (merged as 0.2.11) | path | pass; all four expectations matched, no wrong or stale statement | 3667 s |
 | 8 | `2aa7e8a` (0.2.12 plus the `force` sentence) | path | pass; compiled and ran first try, build 3.38 s; all five written expectations matched, including `force` of an unknown id (`Ok`, items unchanged, `conflicts` empty) | 7621 s |
+| 9 | `5c8d0d0` (0.2.14 content: eight new wrappers, `force` clause) | path | pass; compiled and ran first try with no edits; every prediction matched, including `dbsf(&a, &b)` guessed from the README; no wrong or stale statement | 2912 s |
+| 10 | crates.io 0.2.14 (published README) | `sortant = "0.2"` from the registry; cargo printed "Downloaded sortant v0.2.14" | pass; compiled and ran first try, build 5.77 s; six of six expectations matched. The wrapper it tried was `combsum`, which is not one of the eight added in 0.2.14, so the new wrappers were exercised from the registry by no trial (trial 9 covered `dbsf` by path) | 4948 s |
 
 (Trial 2 was a run where the build never started because of the slot queue; it is not counted.)
 
@@ -22,5 +24,7 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 - `top_k` smaller than the number of forced ids: not described in the README.
 - The `Display` text of `FuseError` is not shown.
 - Whether `veto`/`force` ids may be `&str` or must be `String` is not stated.
+
+Trial 9 ran after the 0.2.14 merge, not before it: the README change shipped first and was checked second.
 
 Any README change that touches these is followed by a new trial, recorded here.
