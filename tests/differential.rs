@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Eric Evans. SPDX-License-Identifier: MIT OR Apache-2.0
-//! Differential tests against rankops 0.3.0 (crates.io dev-dependency), CONTRACT section 7.
+//! Differential tests against rankops 0.5.1 (crates.io dev-dependency), CONTRACT section 7.
 //!
 //! Where rankops is correct, SortAnt agrees (scores within f32 precision). Every place it differs is a named decision
 //! from `docs/CONTRACT.md`, with a test that asserts SortAnt's side next to rankops' behaviour.
@@ -222,7 +222,7 @@ proptest! {
 // ---- named differences (each is a decision in docs/CONTRACT.md) --------------------------------------------------
 
 #[test]
-fn d16_constant_list_is_neutral_not_raw() {
+fn d16_constant_list_scores_one_half() {
     let list = vec![("a", 7.0f64), ("b", 7.0)];
     let ours = fuse(&[Scored::new(list)], &ScoreMethod::CombSum, &Options::new()).unwrap();
     assert_eq!(ours.items, vec![("a", 0.5), ("b", 0.5)]);
@@ -232,8 +232,8 @@ fn d16_constant_list_is_neutral_not_raw() {
     );
     assert_eq!(
         theirs,
-        vec![("a", 7.0), ("b", 7.0)],
-        "rankops passes the raw score through for a constant list"
+        vec![("a", 0.5), ("b", 0.5)],
+        "a constant list scores 0.5, matching D16"
     );
 }
 
