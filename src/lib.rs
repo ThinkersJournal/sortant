@@ -4,8 +4,9 @@
 //!
 //! One entry point, [`fuse::fuse`], takes a method and [`fuse::Options`]; [`fuse::rrf`], [`fuse::borda`],
 //! [`fuse::weighted`], [`fuse::combsum`], [`fuse::combmnz`], [`fuse::condorcet`], [`fuse::copeland`],
-//! [`fuse::median_rank`], [`fuse::dbsf`], [`fuse::combmax`], [`fuse::combmin`], [`fuse::combmed`] and [`fuse::combanz`]
-//! are logic-free two-list wrappers (`isr`, `rbc` and `standardized` take a parameter, so use `fuse`). See
+//! [`fuse::median_rank`], [`fuse::dbsf`], [`fuse::combmax`], [`fuse::combmin`], [`fuse::combmed`], [`fuse::combanz`],
+//! [`fuse::isr`] (`k = 1`), [`fuse::rbc`] (persistence 0.8) and [`fuse::standardized`] (clip -3 to 3) are logic-free
+//! two-list wrappers; for another constant use `fuse`. See
 //! [`fuse::RankMethod`] and [`fuse::ScoreMethod`] for the methods, and `docs/CONTRACT.md` for the decisions behind them.
 //!
 //! ```rust
