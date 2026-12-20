@@ -53,7 +53,7 @@ assert_eq!(fused.items.len(), 3);
 ```
 
 `top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError` (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
-`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. Min-max
+`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. A configuration value out of range is `InvalidConfig { parameter, value }` (`parameter` is a `&'static str` such as `"persistence"`, `value` the `f64` refused), shown as ``configuration `persistence` = 1 is out of range``. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 
