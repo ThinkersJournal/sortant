@@ -1063,6 +1063,34 @@ fn remaining_wrappers_equal_fuse() {
 }
 
 #[test]
+fn parameter_wrappers_equal_fuse_with_their_documented_constants() {
+    use crate::fuse::{isr, rbc, standardized};
+    let (ra, rb) = (r(&["x", "y", "w"]), r(&["y", "z", "x"]));
+    let (sa, sb) = (
+        s(&[("x", 3.0), ("y", 2.0), ("w", 1.0)]),
+        s(&[("y", 5.0), ("z", 1.0)]),
+    );
+    let o = Options::new();
+    for (got, m) in [
+        (isr(&ra, &rb), RankMethod::Isr { k: 1.0 }),
+        (rbc(&ra, &rb), RankMethod::Rbc { persistence: 0.8 }),
+    ] {
+        assert_eq!(got, fuse(&[ra.clone(), rb.clone()], &m, &o));
+    }
+    assert_eq!(
+        standardized(&sa, &sb),
+        fuse(
+            &[sa.clone(), sb.clone()],
+            &ScoreMethod::Standardized {
+                clip_min: -3.0,
+                clip_max: 3.0
+            },
+            &o
+        )
+    );
+}
+
+#[test]
 fn wrappers_report_errors() {
     use crate::fuse::{rrf, weighted};
     assert!(matches!(

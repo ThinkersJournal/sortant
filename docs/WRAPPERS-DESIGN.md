@@ -12,5 +12,23 @@ Status: **done for the parameter-free methods** (2026-12-20): `condorcet`, `cope
 PM's rule; `src/fuse.rs` changes, so `cargo mutants --file src/fuse.rs` must be re-run (docs/MUTATION.md). Two-list-only
 wrappers invite a rewrite when a caller has three lists, and `fuse` already takes any number; the README leads with it.
 
-**Recommendation.** Do not add them speculatively. Add the specific wrapper a named consumer asks for, with its doctest
-and a mutation re-run in the same PR.
+**Recommendation (revised 2026-12-20).** Demand orders the work, it does not decide whether to do it: a wrapper that is
+logic-free, additive and cheap to test is added without waiting for a named consumer, with its doctest, an equality
+test and a `fuse.rs` mutation re-run. What stays a decision is anything that fixes a constant (see the proposal below).
+
+## Proposal for the PM: `isr`, `rbc`, `standardized` (2026-12-20, not decided)
+
+These three take a parameter, so a wrapper has to fix a constant. Question for the PM: add them, or keep them on `fuse`?
+
+| Wrapper | Constant | Why this value | Cost of being wrong |
+|---|---|---|---|
+| `isr(a, b)` | `k = 1.0` | the value the `Isr` doctest and the golden test use | `k` is a smoothing choice; a caller who wants another uses `fuse` |
+| `rbc(a, b)` | persistence `0.8` | the value of the RBC golden bit test (`rbc_golden_bit_patterns_at_ranks_0_1_100_1000`) | same |
+| `standardized(a, b)` | clip `[-3, 3]` | the bounds the `Standardized` doctest and the `Dbsf` clamp use | same |
+
+Recommendation: add them, each with the constant in its first doc line and a pointer to `fuse` for another value. Once
+a version ships, changing a constant is a breaking change (output changes), so the choice is permanent for the 0.2
+line; that is the whole risk. The constants are lane choices taken from our own tests, not from a source that names them
+as defaults; the PM may prefer other numbers. The branch `lane/wrap3` has the code and a test
+(`parameter_wrappers_equal_fuse_with_their_documented_constants`) so the decision is only merge or discard. Adding them
+means a fresh-eyes README trial (README line 8 would list them) and a `fuse.rs` mutation re-run.
