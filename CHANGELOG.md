@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.14 - 2026-12-20 (allocated by pm-assist; tests only, not breaking)
+
+- Tests only: golden bit-exact checks for RRF, ISR, CombSum, Weighted, DBSF and Standardized fusion (values from a Python reference). No code change.
+
 ## 0.2.13 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
 
 - Docs only: README states how `force` and `top_k` interact; ROADMAP, the fresh-eyes record (trial 8) and MUTATION.md updated. No code change.
