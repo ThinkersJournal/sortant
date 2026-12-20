@@ -13,7 +13,7 @@ categories = ["algorithms", "science"]
 [dependencies]
 
 [dev-dependencies]
-proptest = "1.9"
+proptest = "1.12"
 # Parity-test oracle only (tests/differential.rs): the differential tests compare against exactly this version. Not a
 # runtime dependency; never shipped to users. sortant itself derives from rankops 0.3.0 (PROVENANCE.md).
 rankops = "=0.5.1"
