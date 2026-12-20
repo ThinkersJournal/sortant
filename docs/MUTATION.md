@@ -127,3 +127,16 @@ the equivalents already read in the step 4 table (the extra pass or iteration me
 `sort.rs:49:24` `2 * width` -> `2 / width`, and `sort.rs:52:15` `width *= 2` -> `/=`; the last three are the ones the
 November table lists, `sort.rs:28:21` is new to the record and also never terminates or runs past the timeout. No
 surviving mutant is a real gap, so no test was added.
+
+## Run of `src/fuse.rs` with the 16 wrappers at `--jobs 1` (2026-12-20)
+
+cargo-mutants 27.1.0, `--jobs 1`, `CARGO_TARGET_DIR` unset, run at head `957347a` of `lane/wrap3`. `src/fuse.rs` is
+byte-identical at the shipping head `deeb224` (`git diff 957347a deeb224 -- src/fuse.rs` is empty). Slot waits: 11322 s
+for the mutation slot, 1106 s for the build slot.
+
+| File | Mutants | Caught | Unviable | Missed | Timeouts |
+|---|---|---|---|---|---|
+| `fuse.rs` | 228 | 139 | 89 | 0 | 0 |
+
+No mutant was missed and none timed out, so no test was added. The 13 mutants beyond the 215 of the eight-wrapper run
+are the three parameter wrappers (`isr`, `rbc`, `standardized`); 1 more caught, 12 more unviable.
