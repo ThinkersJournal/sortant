@@ -127,3 +127,14 @@ the equivalents already read in the step 4 table (the extra pass or iteration me
 `sort.rs:49:24` `2 * width` -> `2 / width`, and `sort.rs:52:15` `width *= 2` -> `/=`; the last three are the ones the
 November table lists, `sort.rs:28:21` is new to the record and also never terminates or runs past the timeout. No
 surviving mutant is a real gap, so no test was added.
+
+## Re-run of `src/fuse.rs` after the eight new wrappers, at `--jobs 1` (2026-12-20)
+
+`cargo-mutants 27.1.0`, `cargo mutants --file src/fuse.rs --no-shuffle --jobs 1`, at `5c8d0d0` (the 0.2.14 `src/`; the
+merge `cc0e55f` differs only in version, lock and changelog), `CARGO_TARGET_DIR` unset (the worktree's own `target/`).
+215 mutants: **138 caught, 77 unviable, 0 missed, 0 timeouts.** Against the 2026-12-17 run (183 mutants, 138 caught, 45
+unviable, 0 missed): the 32 new mutants are all unviable (they sit in the new wrapper bodies, which cargo-mutants
+cannot replace with a value that compiles), and the caught count is unchanged. So the wrapper bodies add no mutant
+the tests could miss; their behaviour is pinned by `remaining_wrappers_equal_fuse` and their doctests, which a
+mutant-free body cannot weaken. The earlier `Ranked::as_slice` timeout seen at `--jobs 1` on 0.2.10 did not recur.
+This run came after the 0.2.14 merge, not before it.
