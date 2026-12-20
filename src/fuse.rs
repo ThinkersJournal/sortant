@@ -19,7 +19,7 @@
 
 use crate::error::{FuseError, WeightProblem};
 use crate::input::{check_ranked, check_scored};
-use crate::norm::{dbsf, min_max, standardize};
+use crate::norm::{dbsf as dbsf_norm, min_max, standardize};
 use crate::order::{canonical_score, score_descending};
 use crate::sort::stable_sort_by;
 use std::cmp::Ordering;
@@ -500,7 +500,7 @@ impl<I: Clone + Eq + Hash> Source<I> for Scored<I> {
                 | ScoreMethod::CombMin
                 | ScoreMethod::CombMed
                 | ScoreMethod::CombAnz => scores.clone(),
-                ScoreMethod::Dbsf => dbsf(list, &scores)?,
+                ScoreMethod::Dbsf => dbsf_norm(list, &scores)?,
                 ScoreMethod::Standardized { clip_min, clip_max } => {
                     standardize(list, &scores, *clip_min, *clip_max)?
                 }
@@ -922,6 +922,176 @@ pub fn combmnz<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fus
     fuse(
         &[a.clone(), b.clone()],
         &ScoreMethod::CombMnz,
+        &Options::new(),
+    )
+}
+
+/// Fuses two ranked lists with Condorcet. Same as [`fuse`] with [`RankMethod::Condorcet`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{condorcet, Ranked};
+///
+/// let a = Ranked::new(vec!["a", "b", "c"]);
+/// let b = Ranked::new(vec!["a", "c", "b"]);
+/// assert_eq!(condorcet(&a, &b).unwrap().items[0].0, "a");
+/// ```
+///
+/// # Errors
+///
+/// As [`rrf`].
+pub fn condorcet<I: Clone + Eq + Hash>(
+    a: &Ranked<I>,
+    b: &Ranked<I>,
+) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &RankMethod::Condorcet,
+        &Options::new(),
+    )
+}
+
+/// Fuses two ranked lists with Copeland. Same as [`fuse`] with [`RankMethod::Copeland`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{copeland, Ranked};
+///
+/// let a = Ranked::new(vec!["a", "b", "c"]);
+/// let b = Ranked::new(vec!["a", "c", "b"]);
+/// assert_eq!(copeland(&a, &b).unwrap().items[0].0, "a");
+/// ```
+///
+/// # Errors
+///
+/// As [`rrf`].
+pub fn copeland<I: Clone + Eq + Hash>(a: &Ranked<I>, b: &Ranked<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &RankMethod::Copeland,
+        &Options::new(),
+    )
+}
+
+/// Fuses two ranked lists with median rank. Same as [`fuse`] with [`RankMethod::MedianRank`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{median_rank, Ranked};
+///
+/// let a = Ranked::new(vec!["a", "b", "c"]);
+/// let b = Ranked::new(vec!["a", "c", "b"]);
+/// assert_eq!(median_rank(&a, &b).unwrap().items[0].0, "a");
+/// ```
+///
+/// # Errors
+///
+/// As [`rrf`].
+pub fn median_rank<I: Clone + Eq + Hash>(
+    a: &Ranked<I>,
+    b: &Ranked<I>,
+) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &RankMethod::MedianRank,
+        &Options::new(),
+    )
+}
+
+/// Fuses two scored lists with DBSF. Same as [`fuse`] with [`ScoreMethod::Dbsf`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{dbsf, Scored};
+///
+/// let a = Scored::new(vec![("a", 3.0), ("b", 2.0), ("c", 1.0)]);
+/// let b = Scored::new(vec![("b", 9.0), ("c", 3.0)]);
+/// assert_eq!(dbsf(&a, &b).unwrap().items[0].0, "b");
+/// ```
+///
+/// # Errors
+///
+/// As [`weighted`].
+pub fn dbsf<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fused<I>, FuseError> {
+    fuse(&[a.clone(), b.clone()], &ScoreMethod::Dbsf, &Options::new())
+}
+
+/// Fuses two scored lists with CombMAX. Same as [`fuse`] with [`ScoreMethod::CombMax`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{combmax, Scored};
+///
+/// let a = Scored::new(vec![("a", 3.0), ("b", 2.0), ("c", 1.0)]);
+/// let b = Scored::new(vec![("b", 9.0), ("c", 3.0)]);
+/// assert_eq!(combmax(&a, &b).unwrap().items[0].0, "b");
+/// ```
+///
+/// # Errors
+///
+/// As [`weighted`].
+pub fn combmax<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &ScoreMethod::CombMax,
+        &Options::new(),
+    )
+}
+
+/// Fuses two scored lists with CombMIN. Same as [`fuse`] with [`ScoreMethod::CombMin`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{combmin, Scored};
+///
+/// let a = Scored::new(vec![("a", 3.0), ("b", 2.0), ("c", 1.0)]);
+/// let b = Scored::new(vec![("b", 9.0), ("c", 3.0)]);
+/// assert_eq!(combmin(&a, &b).unwrap().items[0].0, "a");
+/// ```
+///
+/// # Errors
+///
+/// As [`weighted`].
+pub fn combmin<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &ScoreMethod::CombMin,
+        &Options::new(),
+    )
+}
+
+/// Fuses two scored lists with CombMED. Same as [`fuse`] with [`ScoreMethod::CombMed`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{combmed, Scored};
+///
+/// let a = Scored::new(vec![("a", 3.0), ("b", 2.0), ("c", 1.0)]);
+/// let b = Scored::new(vec![("b", 9.0), ("c", 3.0)]);
+/// assert_eq!(combmed(&a, &b).unwrap().items[0].0, "b");
+/// ```
+///
+/// # Errors
+///
+/// As [`weighted`].
+pub fn combmed<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &ScoreMethod::CombMed,
+        &Options::new(),
+    )
+}
+
+/// Fuses two scored lists with CombANZ. Same as [`fuse`] with [`ScoreMethod::CombAnz`] and default [`Options`].
+///
+/// ```
+/// use sortant::fuse::{combanz, Scored};
+///
+/// let a = Scored::new(vec![("a", 3.0), ("b", 2.0), ("c", 1.0)]);
+/// let b = Scored::new(vec![("b", 9.0), ("c", 3.0)]);
+/// assert_eq!(combanz(&a, &b).unwrap().items[0].0, "b");
+/// ```
+///
+/// # Errors
+///
+/// As [`weighted`].
+pub fn combanz<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &ScoreMethod::CombAnz,
         &Options::new(),
     )
 }

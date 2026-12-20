@@ -5,7 +5,7 @@ Rank fusion: combine several ranked lists into one decision. Published on crates
 **What exists today.** The module `sortant::fuse` holds one entry point, the function `fuse(lists, &method, &Options)`, over ranked or scored lists, with
 typed errors, f64 arithmetic that is bit-identical across platforms, a total tie-break order, no dependencies and no
 `unsafe`. Rank methods: RRF, ISR, RBC, Borda, Condorcet, Copeland, median rank. Score methods: weighted, CombSUM, CombMNZ,
-CombMAX/MIN/MED/ANZ, DBSF, standardised. Two-list wrappers `rrf`, `borda`, `weighted`, `combsum`, `combmnz`. Every method is
+CombMAX/MIN/MED/ANZ, DBSF, standardised. Two-list wrappers `rrf`, `borda`, `weighted`, `combsum`, `combmnz`, `condorcet`, `copeland`, `median_rank`, `dbsf`, `combmax`, `combmin`, `combmed`, `combanz` (`isr`, `rbc` and `standardized` take a parameter, so use `fuse`). Every method is
 tested against rankops 0.3.0 where its behaviour is correct. That version is pinned (`=0.3.0`, not the latest) on purpose: it is the
 parity-test oracle the code was derived from, a dev-dependency only, never a runtime dependency. The decisions are in
 `docs/CONTRACT.md`; remaining work is in `ROADMAP.md`. The code began as a fork of rankops 0.3.0 and was rewritten method by
@@ -60,7 +60,7 @@ scores are all equal normalises to 0.5).
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
 (`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
 use up slots. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
-fused score, so scores need not fall steadily down `items`. An id missing from a list contributes 0 from it. A `force` id that is in none of the lists adds nothing to `items`. Method variants without parameters are unit variants
+fused score, so scores need not fall steadily down `items`. An id missing from a list contributes 0 from it. A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:

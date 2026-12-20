@@ -3,7 +3,9 @@
 //! Rank fusion: combine several ranked or scored lists into one ordered list, deterministically.
 //!
 //! One entry point, [`fuse::fuse`], takes a method and [`fuse::Options`]; [`fuse::rrf`], [`fuse::borda`],
-//! [`fuse::weighted`], [`fuse::combsum`] and [`fuse::combmnz`] are logic-free two-list wrappers. See
+//! [`fuse::weighted`], [`fuse::combsum`], [`fuse::combmnz`], [`fuse::condorcet`], [`fuse::copeland`],
+//! [`fuse::median_rank`], [`fuse::dbsf`], [`fuse::combmax`], [`fuse::combmin`], [`fuse::combmed`] and [`fuse::combanz`]
+//! are logic-free two-list wrappers (`isr`, `rbc` and `standardized` take a parameter, so use `fuse`). See
 //! [`fuse::RankMethod`] and [`fuse::ScoreMethod`] for the methods, and `docs/CONTRACT.md` for the decisions behind them.
 //!
 //! ```rust

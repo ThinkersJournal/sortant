@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.14 - 2026-12-20 (allocated by pm-assist; additive, not breaking)
+
+- Added: two-list wrappers `condorcet`, `copeland`, `median_rank`, `dbsf`, `combmax`, `combmin`, `combmed` and `combanz` in `fuse` (additive). Tests: golden bit-exact checks for RRF, ISR, CombSum, Weighted, DBSF and Standardized fusion (values from a Python reference). README and docs updated.
+
 ## 0.2.13 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
 
 - Docs only: README states how `force` and `top_k` interact; ROADMAP, the fresh-eyes record (trial 8) and MUTATION.md updated. No code change.
