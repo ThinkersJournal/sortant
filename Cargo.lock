@@ -282,9 +282,9 @@ dependencies = [
 
 [[package]]
 name = "rankops"
-version = "0.3.0"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d68480df682831038007caed5f2efe3d1a738fe51bcd89c536d5f0f683fb5089"
+checksum = "9baabc8e21561e588ca101983da4fedc0a021770fb2408d828d3c689d48dc64a"
 dependencies = [
  "innr",
 ]
