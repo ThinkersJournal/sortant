@@ -16,7 +16,7 @@ wrappers invite a rewrite when a caller has three lists, and `fuse` already take
 logic-free, additive and cheap to test is added without waiting for a named consumer, with its doctest, an equality
 test and a `fuse.rs` mutation re-run. What stays a decision is anything that fixes a constant (see the proposal below).
 
-## Proposal for the PM: `isr`, `rbc`, `standardized` (2026-12-20, not decided)
+## `isr`, `rbc`, `standardized` (2026-12-20; ruled ADD by pm-ants, with provenance)
 
 These three take a parameter, so a wrapper has to fix a constant. Question for the PM: add them, or keep them on `fuse`?
 
@@ -26,7 +26,13 @@ These three take a parameter, so a wrapper has to fix a constant. Question for t
 | `rbc(a, b)` | persistence `0.8` | the value of the RBC golden bit test (`rbc_golden_bit_patterns_at_ranks_0_1_100_1000`) | same |
 | `standardized(a, b)` | clip `[-3, 3]` | the bounds the `Standardized` doctest and the `Dbsf` clamp use | same |
 
-Recommendation: add them, each with the constant in its first doc line and a pointer to `fuse` for another value. Once
+Provenance of each wrapper: `isr` and `standardized` use the formulas of rankops 0.3.0 (our fork base, MIT OR Apache-2.0,
+see `PROVENANCE.md`); `rbc` uses the rank-biased centroids weight `(1 - p) * p^pos` (the RBC literature; the paper was
+not re-read for this change). Every constant (`k = 1.0`, `p = 0.8`, clip `-3`/`3`) is **our choice**, for the reason in
+the table, not a value taken from a paper or from rankops. Each constant is part of the output contract: changing it after
+publication is a breaking change (the second number).
+
+Recommendation (accepted): add them, each with the constant in its first doc line and a pointer to `fuse` for another value. Once
 a version ships, changing a constant is a breaking change (output changes), so the choice is permanent for the 0.2
 line; that is the whole risk. The constants are lane choices taken from our own tests, not from a source that names them
 as defaults; the PM may prefer other numbers. The branch `lane/wrap3` has the code and a test
