@@ -13,6 +13,7 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 | 6 | crates.io 0.2.10 (old README text) | `sortant = "0.2.10"` | pass; built first try, 4.9 s build | 6098 s |
 | 7 | `6138855` (merged as 0.2.11) | path | pass; all four expectations matched, no wrong or stale statement | 3667 s |
 | 8 | `2aa7e8a` (0.2.12 plus the `force` sentence) | path | pass; compiled and ran first try, build 3.38 s; all five written expectations matched, including `force` of an unknown id (`Ok`, items unchanged, `conflicts` empty) | 7621 s |
+| 12 | `a3d4c8d` (rankops 0.5.1 text, `isr`/`rbc`/`standardized` wrappers) | path | pass; compiled and ran first try with no edits; the three wrapper signatures guessed from the README were right; outputs matched the stated constants (`isr` k=1, `rbc` p=0.8, `standardized` clip +-3); no wrong or stale statement | 1976 s |
 
 (Trial 2 was a run where the build never started because of the slot queue; it is not counted.)
 
@@ -22,5 +23,7 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 - `top_k` smaller than the number of forced ids: not described in the README.
 - The `Display` text of `FuseError` is not shown.
 - Whether `veto`/`force` ids may be `&str` or must be `String` is not stated.
+
+- Trial 12: the README does not show the field names `RankMethod::Isr { k }` and `RankMethod::Rbc { persistence }`, and does not say the wrappers take references and leave the lists unconsumed.
 
 Any README change that touches these is followed by a new trial, recorded here.
