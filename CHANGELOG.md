@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.15 - 2026-12-21 (allocated by pm-assist; docs only, not breaking)
+
+- Docs: fresh-eyes trials 9 and 10; the fuse.rs mutation re-run after the wrappers.
+
 ## 0.2.14 - 2026-12-20 (allocated by pm-assist; additive, not breaking)
 
 - Added: two-list wrappers `condorcet`, `copeland`, `median_rank`, `dbsf`, `combmax`, `combmin`, `combmed` and `combanz` in `fuse` (additive). Tests: golden bit-exact checks for RRF, ISR, CombSum, Weighted, DBSF and Standardized fusion (values from a Python reference). README and docs updated.
