@@ -18,6 +18,7 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 | 12 | `a3d4c8d` (rankops 0.5.1 text, `isr`/`rbc`/`standardized` wrappers) | path | pass; compiled and ran first try with no edits; the three wrapper signatures guessed from the README were right; outputs matched the stated constants (`isr` k=1, `rbc` p=0.8, `standardized` clip +-3); no wrong or stale statement | 1976 s |
 | 13 | `3efd6ff` (README with `Isr`/`Rbc` field names and the by-reference sentence) | path | pass; compiled and ran first try, 0 compile errors; the two gaps from trial 12 no longer cost a guess; wrappers left the input lists usable | 1145 s |
 | 14 | `dc0c920` (README with the id-type, clip and persistence sentences) | path | pass; compiled and ran first try, 0 compile errors; `String` ids, `Standardized` with veto and `top_k(2)`, `persistence: 1.0` giving `Err(InvalidConfig)` (not a panic), and `force` of an id in no list all matched the README; no misleading sentence | 4667 s |
+| 15 | `7cd200e` (adds the `InvalidConfig` field names) | path | **fail on first try**: two failed builds, third run ok. `use sortant::fuse::FuseError` is E0603 (private there); the README never gave the path `sortant::error::FuseError` or said `FuseError` is `#[non_exhaustive]`. `InvalidConfig { parameter, value }` and `LengthMismatch { expected, got }` matched. Fixed in the README on `lane/readme2`; trial 16 re-checks | about 4260 s over 3 runs |
 
 (Trial 2 was a run where the build never started because of the slot queue; it is not counted.)
 
