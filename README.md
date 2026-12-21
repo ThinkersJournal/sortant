@@ -76,7 +76,13 @@ assert!(fused.items.iter().all(|(id, _)| *id != "b"));
 ```
 
 Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) take `Scored` lists of `(id, f64)` and normalise
-different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Ids need only be
+different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Items with equal fused scores keep the order in which they first appear in the input lists unless you set a tie-break:
+`tie_break_by(|x, y| x.cmp(y))` takes a closure `Fn(&Id, &Id) -> std::cmp::Ordering + 'static` (`Less` puts `x` first), and
+`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Errors:
+`NonFiniteScore { list, index }` is a NaN or infinite score, `DuplicateId { list, index }` an id repeated inside one list,
+`InvalidWeights(WeightProblem)` a negative, non-finite or all-zero `weights`, `LengthMismatch { expected, got }` a
+`weights` list that does not match the number of lists, `InvalidConfig { parameter, value }` a method parameter out of
+range, and `RangeOverflow { list }` a list whose highest minus lowest score overflows during min-max normalisation. Ids need only be
 `Clone + Eq + Hash`; bad input is a typed `FuseError`, never a panic. Full API: `cargo doc --open`.
 
 **Dependency.** `cargo add sortant`, or in `Cargo.toml`:
