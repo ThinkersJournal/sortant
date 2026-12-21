@@ -85,6 +85,62 @@ different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_b
 range, and `RangeOverflow { list }` a list whose highest minus lowest score overflows during min-max normalisation (for example `1e308` and `-1e308` under CombSUM). `list` and `index` count from 0. `WeightProblem` is imported as `sortant::error::WeightProblem` and is `#[non_exhaustive]` like `FuseError`; `Fused<Id>` (the result type) is in `sortant::fuse`. `Options<Id>` is generic over the id type, the same as `Ranked<Id>`; an exact tie is easy to make with a cyclic rotation such as `[a,b,c]`, `[b,c,a]`, `[c,a,b]` under RRF. Ids need only be
 `Clone + Eq + Hash`; bad input is a typed `FuseError`, never a panic. Full API: `cargo doc --open`.
 
+**Import paths.** `sortant::fuse`: `fuse`, the two-list wrappers, `Ranked`, `Scored`, `Options`, `RankMethod`, `ScoreMethod`, `Fused`.
+`sortant::error`: `FuseError`, `WeightProblem`. (`sortant::norm`, `sortant::order`, `sortant::sort` and `sortant::input` hold helpers.)
+
+Breaking a tie on equal fused scores. Three lists in a cyclic rotation give `a`, `b` and `c` exactly equal scores; without a
+tie-break they keep first-appearance order (`c`, `a`, `b`):
+
+```rust
+use sortant::fuse::{Options, RankMethod, Ranked, fuse};
+
+let lists = [
+    Ranked::new(vec!["c", "a", "b"]),
+    Ranked::new(vec!["a", "b", "c"]),
+    Ranked::new(vec!["b", "c", "a"]),
+];
+let method = RankMethod::Rrf { k: 60.0 };
+
+let plain = fuse(&lists, &method, &Options::new()).unwrap();
+assert_eq!(plain.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["c", "a", "b"]);
+
+// With `&str` ids the closure parameters are `&&str`: annotate them.
+let by_id = Options::new().tie_break_by(|x: &&str, y: &&str| x.cmp(y));
+let sorted = fuse(&lists, &method, &by_id).unwrap();
+assert_eq!(sorted.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["a", "b", "c"]);
+
+// A ranker orders tied items by its own order; ids it lacks come last.
+let ranker = Ranked::new(vec!["b", "a"]);
+let by_ranker = Options::new().tie_break_ranker(&ranker);
+let ranked = fuse(&lists, &method, &by_ranker).unwrap();
+assert_eq!(ranked.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
+```
+
+Without the annotations the closure does not compile, because the id type is not known when the closure is checked:
+
+```rust,compile_fail
+use sortant::fuse::{Options, RankMethod, Ranked, fuse};
+
+let lists = [Ranked::new(vec!["a", "b"])];
+let options = Options::new().tie_break_by(|x, y| x.cmp(y));
+let _ = fuse(&lists, &RankMethod::Borda, &options);
+```
+
+Handling errors: match the variants you care about, and keep a catch-all arm (`FuseError` and `WeightProblem` are `#[non_exhaustive]`):
+
+```rust
+use sortant::error::{FuseError, WeightProblem};
+use sortant::fuse::{Options, RankMethod, Ranked, fuse};
+
+let lists = [Ranked::new(vec!["a", "b"])];
+let options = Options::new().weights(vec![-1.0]);
+match fuse(&lists, &RankMethod::Borda, &options) {
+    Err(FuseError::InvalidWeights(WeightProblem::Negative { index })) => assert_eq!(index, 0),
+    Err(FuseError::InvalidWeights(_)) => unreachable!("the weight is negative"),
+    other => panic!("unexpected: {other:?}"),
+}
+```
+
 **Dependency.** `cargo add sortant`, or in `Cargo.toml`:
 
 ```toml
