@@ -107,6 +107,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_later_negative_zero_does_not_replace_a_positive_zero_minimum() {
+        // `-0.0 < 0.0` is false, so the minimum stays `+0.0` and `-0.0 - 0.0` is `-0.0`; a `<=` comparison would
+        // take `-0.0` as the minimum and turn that entry into `+0.0`.
+        let out = min_max(0, &[0.0, -0.0, 1.0]).unwrap();
+        let bits: Vec<u64> = out.iter().map(|x| x.to_bits()).collect();
+        assert_eq!(bits, vec![0.0_f64.to_bits(), (-0.0_f64).to_bits(), 1.0_f64.to_bits()]);
+    }
+
+    #[test]
     fn exact_values() {
         assert_eq!(min_max(0, &[1.0, 2.0, 3.0]).unwrap(), vec![0.0, 0.5, 1.0]);
         assert_eq!(min_max(0, &[10.0, 0.0, 5.0]).unwrap(), vec![1.0, 0.0, 0.5]);
