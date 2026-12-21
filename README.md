@@ -85,6 +85,8 @@ different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_b
 range, and `RangeOverflow { list }` a list whose highest minus lowest score overflows during min-max normalisation (for example `1e308` and `-1e308` under CombSUM). `list` and `index` count from 0. `WeightProblem` is imported as `sortant::error::WeightProblem` and is `#[non_exhaustive]` like `FuseError`; `Fused<Id>` (the result type) is in `sortant::fuse`. `Options<Id>` is generic over the id type, the same as `Ranked<Id>`; an exact tie is easy to make with a cyclic rotation such as `[a,b,c]`, `[b,c,a]`, `[c,a,b]` under RRF. Ids need only be
 `Clone + Eq + Hash`; bad input is a typed `FuseError`, never a panic. Full API: `cargo doc --open`.
 
+**Signature.** `fuse(lists: &[L], method: &M, options: &Options<Id>) -> Result<Fused<Id>, FuseError>`, where `L` is `Ranked<Id>` with `M = RankMethod`, or `Scored<Id>` with `M = ScoreMethod`; `Fused<Id>` has `items: Vec<(Id, f64)>` and `conflicts: Vec<Id>`. One call takes one kind of list, so a helper over both kinds is two functions (or a generic over `Source<Id>`).
+
 **Import paths.** `sortant::fuse`: `fuse`, the two-list wrappers, `Ranked`, `Scored`, `Options`, `RankMethod`, `ScoreMethod`, `Fused`.
 `sortant::error`: `FuseError`, `WeightProblem`. (`sortant::norm`, `sortant::order`, `sortant::sort` and `sortant::input` hold helpers.)
 
