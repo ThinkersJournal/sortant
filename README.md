@@ -87,8 +87,29 @@ range, and `RangeOverflow { list }` a list whose highest minus lowest score over
 
 **Signature.** `fuse(lists: &[L], method: &M, options: &Options<Id>) -> Result<Fused<Id>, FuseError>`, where `L` is `Ranked<Id>` with `M = RankMethod`, or `Scored<Id>` with `M = ScoreMethod`; `Fused<Id>` has `items: Vec<(Id, f64)>` and `conflicts: Vec<Id>`. One call takes one kind of list, so a helper over both kinds is two functions (or a generic over `Source<Id>`).
 
-**Import paths.** `sortant::fuse`: `fuse`, the two-list wrappers, `Ranked`, `Scored`, `Options`, `RankMethod`, `ScoreMethod`, `Fused`.
+**Import paths.** `sortant::fuse`: `fuse`, the two-list wrappers, `Ranked`, `Scored`, `Options`, `RankMethod`, `ScoreMethod`, `Fused`, `Source`.
 `sortant::error`: `FuseError`, `WeightProblem`. (`sortant::norm`, `sortant::order`, `sortant::sort` and `sortant::input` hold helpers.)
+
+A helper that works for both list kinds names the bound `L: Source<Id, Method = M>` (`Source` is in `sortant::fuse`):
+
+```rust
+use sortant::error::FuseError;
+use sortant::fuse::{Fused, Options, RankMethod, Ranked, ScoreMethod, Scored, Source, fuse};
+use std::hash::Hash;
+
+fn run<Id, L, M>(lists: &[L], method: &M, options: &Options<Id>) -> Result<Fused<Id>, FuseError>
+where
+    Id: Clone + Eq + Hash,
+    L: Source<Id, Method = M>,
+{
+    fuse(lists, method, options)
+}
+
+let ranked = [Ranked::new(vec!["a".to_string(), "b".to_string()])];
+assert_eq!(run(&ranked, &RankMethod::Borda, &Options::new()).unwrap().items.len(), 2);
+let scored = [Scored::new(vec![("a".to_string(), 1.0), ("b".to_string(), 2.0)])];
+assert_eq!(run(&scored, &ScoreMethod::CombSum, &Options::new()).unwrap().items.len(), 2);
+```
 
 Breaking a tie on equal fused scores. Three lists in a cyclic rotation give `a`, `b` and `c` exactly equal scores; without a
 tie-break they keep first-appearance order (`c`, `a`, `b`):
