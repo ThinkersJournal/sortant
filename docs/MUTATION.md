@@ -151,3 +151,14 @@ for the mutation slot, 1106 s for the build slot.
 
 No mutant was missed and none timed out, so no test was added. The 13 mutants beyond the 215 of the eight-wrapper run
 are the three parameter wrappers (`isr`, `rbc`, `standardized`); 1 more caught, 12 more unviable.
+
+## Kill tests for the `norm.rs` and `pairwise.rs` survivors (2026-12-21)
+
+Tests added at `bf7fa87`, run by CI on #24 and re-run with `cargo mutants --jobs 1` (see the section below once it is
+recorded). `norm.rs:24` `s < min` -> `<=`: `a_later_negative_zero_does_not_replace_a_positive_zero_minimum` compares
+bits of `min_max(&[0.0, -0.0, 1.0])`. `pairwise.rs:38`, `:39` and the guard `y < x` -> `true`:
+`equal_positions_prefer_neither` calls `preference_weights` with equal positions, which the public API cannot reach.
+
+`norm.rs:27` `s > max` -> `>=` stays an equivalent, reasoned, not proven (the mutant was not hand-applied): the only
+difference is the zero sign of `max`, which changes only `range = max - min`, and a zero range cannot reach that line
+because `max == min` returns `0.5` first; a non-zero range is the same number either way.
