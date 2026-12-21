@@ -12,7 +12,10 @@ fn main() {
     // "e" is forced to the front, "d" is vetoed, and "c" is in both sets: veto beats force and "c" is reported.
     let options = Options::new().force(["e", "c"]).veto(["d", "c"]);
     let fused = fuse(&lists, &RankMethod::Rrf { k: 60.0 }, &options).unwrap();
-    println!("items: {:?}", fused.items.iter().map(|(id, _)| *id).collect::<Vec<_>>());
+    println!(
+        "items: {:?}",
+        fused.items.iter().map(|(id, _)| *id).collect::<Vec<_>>()
+    );
     println!("conflicts: {:?}", fused.conflicts);
 
     // Condorcet: an id ranks higher the more other ids it beats in a majority of the lists.

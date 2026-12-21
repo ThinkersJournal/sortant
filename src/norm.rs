@@ -112,7 +112,10 @@ mod tests {
         // take `-0.0` as the minimum and turn that entry into `+0.0`.
         let out = min_max(0, &[0.0, -0.0, 1.0]).unwrap();
         let bits: Vec<u64> = out.iter().map(|x| x.to_bits()).collect();
-        assert_eq!(bits, vec![0.0_f64.to_bits(), (-0.0_f64).to_bits(), 1.0_f64.to_bits()]);
+        assert_eq!(
+            bits,
+            vec![0.0_f64.to_bits(), (-0.0_f64).to_bits(), 1.0_f64.to_bits()]
+        );
     }
 
     #[test]

@@ -133,13 +133,22 @@ mod tests {
     fn equal_positions_prefer_neither() {
         // Two different items never share a position in one list (duplicates are an error), but the function
         // itself must treat equal positions as no preference, not as a win for either side.
-        assert_eq!(preference_weights(&[Some(2)], &[Some(2)], &[1.5]), (0.0, 0.0));
+        assert_eq!(
+            preference_weights(&[Some(2)], &[Some(2)], &[1.5]),
+            (0.0, 0.0)
+        );
     }
 
     #[test]
     fn the_better_position_wins_and_present_beats_absent() {
-        assert_eq!(preference_weights(&[Some(0)], &[Some(1)], &[2.0]), (2.0, 0.0));
-        assert_eq!(preference_weights(&[Some(1)], &[Some(0)], &[2.0]), (0.0, 2.0));
+        assert_eq!(
+            preference_weights(&[Some(0)], &[Some(1)], &[2.0]),
+            (2.0, 0.0)
+        );
+        assert_eq!(
+            preference_weights(&[Some(1)], &[Some(0)], &[2.0]),
+            (0.0, 2.0)
+        );
         assert_eq!(preference_weights(&[Some(0)], &[None], &[3.0]), (3.0, 0.0));
         assert_eq!(preference_weights(&[None], &[Some(0)], &[3.0]), (0.0, 3.0));
         assert_eq!(preference_weights(&[None], &[None], &[3.0]), (0.0, 0.0));
