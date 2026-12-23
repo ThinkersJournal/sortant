@@ -111,6 +111,12 @@ let scored = [Scored::new(vec![("a".to_string(), 1.0), ("b".to_string(), 2.0)])]
 assert_eq!(run(&scored, &ScoreMethod::CombSum, &Options::new()).unwrap().items.len(), 2);
 ```
 
+Definitions behind the numbers (`pos` counts from 0, `rank` from 1; every contribution is multiplied by the list's weight):
+RRF adds `1 / (k + rank)`; ISR adds `1 / sqrt(k + pos)`; RBC adds `(1 - p) * p^pos`; Borda adds `n - pos` for a list of `n` items;
+DBSF turns each list into `z = (s - mean) / std` (population standard deviation) clamped to `[-3, 3]`, then `z / 6 + 0.5`
+(a list with `std <= 1e-9` gives 0.5); CombMED is the median of the id's scores over the lists that contain it (for two
+values, their mean); CombANZ is the mean of the id's non-zero scores over the lists that contain it (all zero gives 0).
+
 What each score method returns, as exact values. List A is `a: 10, b: 4, c: 1`, list B is `b: 0.8, c: 0.2, d: 0.5`, weights `[2.0, 0.5]`
 (`id` is missing from a list: CombMAX/MIN/MED/ANZ use only the lists that contain it; CombMNZ is the sum of the min-max
 normalised, weighted scores times the number of lists that contain the id; with no `weights` every list has weight 1):
@@ -146,6 +152,19 @@ assert_eq!(
     scores(ScoreMethod::Weighted),
     [("a", 0.8), ("b", 0.4666666666666667), ("d", 0.09999999999999998), ("c", 0.0)]
 );
+
+// CombANZ skips zero scores: z is 0 in list A and 0.3 in list B, so its score is 0.3 (not 0.15).
+let anz = fuse(
+    &[
+        Scored::new(vec![("x", 6.0), ("y", 3.0), ("z", 0.0)]),
+        Scored::new(vec![("y", 0.9), ("z", 0.3), ("w", 0.6)]),
+    ],
+    &ScoreMethod::CombAnz,
+    &Options::new(),
+)
+.unwrap()
+.items;
+assert_eq!(anz.last(), Some(&("z", 0.3)));
 
 // Rank methods on [a, b, c] and [b, c, d], no weights.
 let ranked = [Ranked::new(vec!["a", "b", "c"]), Ranked::new(vec!["b", "c", "d"])];
