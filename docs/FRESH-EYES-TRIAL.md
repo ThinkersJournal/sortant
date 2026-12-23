@@ -30,6 +30,7 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 | 24 | `3e38703` (predict `CombMax`, `CombMnz`, RRF order; clip error name) | path | pass; compiled and ran first try, 0 errors; every prediction right. Guesses: the `CombMnz` formula, the `value` of the clip error, default weight 1, owned `String` ids. Added to the README | 375 s |
 | 25 | `ff87f4d` (predict `CombMed`, `CombAnz`, `CombMnz`, DBSF, ISR, Borda; NaN clip) | path | compiled and ran first try, 0 errors; **one wrong prediction**: `CombAnz` for an id with a zero score (reader predicted 0.15, run 0.3: ANZ skips zeros, the README did not define it). Gaps (outside knowledge used): DBSF and ISR formulas, median of two values. Fixed with a definitions paragraph and a `CombAnz` doctest in the README; trial 26 re-checks | 140 s |
 | 26 | `316b554` (predict `CombMax`, `CombAnz` incl. zero score, `CombMnz`, DBSF, ISR) | path | compiled and ran first try; all 6 predictions matched; 1 guess: the type of `k` in `Isr { k }` (f64, not stated). Fixed in README. Slot wait 2446 s |
+| 27 | `aa729d3` (predict `CombMin`, `CombMed`, `CombAnz`, DBSF, `rbc`, `isr`, duplicate-id error) | path | compiled and ran first try; all 7 predictions matched; 3 guesses, all signatures: wrapper return type, wrapper argument order and types, which occurrence `DuplicateId.index` names. Fixed in README. Slot wait 2051 s |
 
 (Trial 2 was a run where the build never started because of the slot queue; it is not counted.)
 
