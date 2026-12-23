@@ -153,6 +153,21 @@ assert_eq!(
     [("a", 0.8), ("b", 0.4666666666666667), ("d", 0.09999999999999998), ("c", 0.0)]
 );
 
+// DBSF, no weights. Hand-checked: list A has mean 5 and population std sqrt(14) (deviations 5, -1, -4; variance 42/3),
+// so a = 0.5 + 5/(6 * sqrt(14)) = 0.7227177...; list B has mean 0.5 and std sqrt(0.06) = 0.2449490 (deviations 0.3, -0.3, 0),
+// so its b is 0.5 + 0.3/(6 * 0.244949) = 0.7041241 and its d is 0.5. The id b is in both lists:
+// b = (0.5 - 1/(6 * sqrt(14))) + 0.7041241 = 0.4554565 + 0.7041241 = 1.1595806 (the printed digits agree to 7 places;
+// the rest depends on the fixed operation order). c = 0.3218258 + 0.2958759 = 0.6177017.
+let dbsf_lists = [
+    Scored::new(vec![("a", 10.0), ("b", 4.0), ("c", 1.0)]),
+    Scored::new(vec![("b", 0.8), ("c", 0.2), ("d", 0.5)]),
+];
+let dbsf = fuse(&dbsf_lists, &ScoreMethod::Dbsf, &Options::new()).unwrap().items;
+assert_eq!(
+    dbsf,
+    [("b", 1.1595806049131943), ("a", 0.722717701593687), ("c", 0.617701693493119), ("d", 0.5)]
+);
+
 // CombANZ skips zero scores: z is 0 in list A and 0.3 in list B, so its score is 0.3 (not 0.15).
 let anz = fuse(
     &[
