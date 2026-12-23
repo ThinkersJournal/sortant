@@ -142,7 +142,7 @@ This run came after the 0.2.14 merge, not before it.
 ## Run of `src/fuse.rs` with the 16 wrappers at `--jobs 1` (2026-12-20)
 
 cargo-mutants 27.1.0, `--jobs 1`, `CARGO_TARGET_DIR` unset, run at head `957347a` of `lane/wrap3`. `src/fuse.rs` is
-byte-identical at the shipping head `deeb224` (`git diff 957347a deeb224 -- src/fuse.rs` is empty). Slot waits: 11322 s
+byte-identical at the head of #24, `7cd200e` (`git diff 957347a 7cd200e -- src/fuse.rs` is empty); a later doc-comment-only change to two `ScoreMethod` lines is the only difference after that. Slot waits: 11322 s
 for the mutation slot, 1106 s for the build slot.
 
 | File | Mutants | Caught | Unviable | Missed | Timeouts |
