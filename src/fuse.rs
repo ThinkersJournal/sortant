@@ -1095,3 +1095,87 @@ pub fn combanz<I: Clone + Eq + Hash>(a: &Scored<I>, b: &Scored<I>) -> Result<Fus
         &Options::new(),
     )
 }
+
+/// Fuses two ranked lists with inverse square-root rank at `k = 1`. Same as [`fuse`] with [`RankMethod::Isr`] and
+/// default [`Options`]; use [`fuse`] for another `k`.
+///
+/// Method: the inverse square-root rank formula of rankops 0.3.0 (see [`RankMethod::Isr`]). Constant: `k = 1.0` is our
+/// choice (the value of the `Isr` example); it is part of the output contract, so changing it after publication is a
+/// breaking change.
+///
+/// ```
+/// use sortant::fuse::{isr, Ranked};
+///
+/// let a = Ranked::new(vec!["a", "b"]);
+/// let b = Ranked::new(vec!["b", "c"]);
+/// assert_eq!(isr(&a, &b).unwrap().items[0].0, "b");
+/// ```
+///
+/// # Errors
+///
+/// As [`rrf`].
+pub fn isr<I: Clone + Eq + Hash>(a: &Ranked<I>, b: &Ranked<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &RankMethod::Isr { k: 1.0 },
+        &Options::new(),
+    )
+}
+
+/// Fuses two ranked lists with rank-biased centroids at persistence `0.8`. Same as [`fuse`] with [`RankMethod::Rbc`]
+/// and default [`Options`]; use [`fuse`] for another persistence.
+///
+/// Method: rank-biased centroids, `(1 - p) * p^pos` (see [`RankMethod::Rbc`]). Constant: persistence `0.8` is our choice
+/// (the value of our golden bit-pattern test); it is part of the output contract, so changing it after publication is a
+/// breaking change.
+///
+/// ```
+/// use sortant::fuse::{rbc, Ranked};
+///
+/// let a = Ranked::new(vec!["a", "b"]);
+/// let b = Ranked::new(vec!["b", "c"]);
+/// assert_eq!(rbc(&a, &b).unwrap().items[0].0, "b");
+/// ```
+///
+/// # Errors
+///
+/// As [`rrf`].
+pub fn rbc<I: Clone + Eq + Hash>(a: &Ranked<I>, b: &Ranked<I>) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &RankMethod::Rbc { persistence: 0.8 },
+        &Options::new(),
+    )
+}
+
+/// Fuses two scored lists by z-scores clamped to `[-3, 3]`. Same as [`fuse`] with [`ScoreMethod::Standardized`] and
+/// default [`Options`]; use [`fuse`] for other clip bounds.
+///
+/// Method: z-score fusion as in rankops 0.3.0 (see [`ScoreMethod::Standardized`]). Constants: the bounds `-3` and `3`
+/// are our choice (the clamp [`ScoreMethod::Dbsf`] already uses); they are part of the output contract, so changing them
+/// after publication is a breaking change.
+///
+/// ```
+/// use sortant::fuse::{standardized, Scored};
+///
+/// let a = Scored::new(vec![("a", 3.0), ("b", 2.0), ("c", 1.0)]);
+/// let b = Scored::new(vec![("b", 9.0), ("c", 3.0)]);
+/// assert_eq!(standardized(&a, &b).unwrap().items[0].0, "a");
+/// ```
+///
+/// # Errors
+///
+/// As [`weighted`].
+pub fn standardized<I: Clone + Eq + Hash>(
+    a: &Scored<I>,
+    b: &Scored<I>,
+) -> Result<Fused<I>, FuseError> {
+    fuse(
+        &[a.clone(), b.clone()],
+        &ScoreMethod::Standardized {
+            clip_min: -3.0,
+            clip_max: 3.0,
+        },
+        &Options::new(),
+    )
+}

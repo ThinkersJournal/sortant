@@ -57,7 +57,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # 1.89
         with:
           toolchain: "1.89"
-      # One MSRV for library and tests: the dev-dependency rankops 0.3.0 needs rustc 1.89.
+      # One MSRV for library and tests: the dev-dependency rankops 0.5.1 needs rustc 1.89.
       - run: cargo test --locked
 
   examples:
@@ -70,6 +70,7 @@ jobs:
           toolchain: stable
       - run: cargo run --locked --example fuse_two_lists
       - run: cargo run --locked --example fuse_options
+      - run: cargo run --locked --example fuse_force_veto
 
   doc:
     name: doc

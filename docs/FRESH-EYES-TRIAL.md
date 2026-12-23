@@ -15,6 +15,9 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 | 8 | `2aa7e8a` (0.2.12 plus the `force` sentence) | path | pass; compiled and ran first try, build 3.38 s; all five written expectations matched, including `force` of an unknown id (`Ok`, items unchanged, `conflicts` empty) | 7621 s |
 | 9 | `5c8d0d0` (0.2.14 content: eight new wrappers, `force` clause) | path | pass; compiled and ran first try with no edits; every prediction matched, including `dbsf(&a, &b)` guessed from the README; no wrong or stale statement | 2912 s |
 | 10 | crates.io 0.2.14 (published README) | `sortant = "0.2"` from the registry; cargo printed "Downloaded sortant v0.2.14" | pass; compiled and ran first try, build 5.77 s; six of six expectations matched. The wrapper it tried was `combsum`, which is not one of the eight added in 0.2.14, so the new wrappers were exercised from the registry by no trial (trial 9 covered `dbsf` by path) | 4948 s |
+| 12 | `a3d4c8d` (rankops 0.5.1 text, `isr`/`rbc`/`standardized` wrappers) | path | pass; compiled and ran first try with no edits; the three wrapper signatures guessed from the README were right; outputs matched the stated constants (`isr` k=1, `rbc` p=0.8, `standardized` clip +-3); no wrong or stale statement | 1976 s |
+| 13 | `3efd6ff` (README with `Isr`/`Rbc` field names and the by-reference sentence) | path | pass; compiled and ran first try, 0 compile errors; the two gaps from trial 12 no longer cost a guess; wrappers left the input lists usable | 1145 s |
+| 14 | `dc0c920` (README with the id-type, clip and persistence sentences) | path | pass; compiled and ran first try, 0 compile errors; `String` ids, `Standardized` with veto and `top_k(2)`, `persistence: 1.0` giving `Err(InvalidConfig)` (not a panic), and `force` of an id in no list all matched the README; no misleading sentence | 4667 s |
 
 (Trial 2 was a run where the build never started because of the slot queue; it is not counted.)
 
@@ -25,6 +28,7 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 - The `Display` text of `FuseError` is not shown.
 - Whether `veto`/`force` ids may be `&str` or must be `String` is not stated.
 
-Trial 9 ran after the 0.2.14 merge, not before it: the README change shipped first and was checked second.
+- Trial 9 ran after the 0.2.14 merge, not before it: the README change shipped first and was checked second.
+- Trial 13's three points (id type, `Standardized` clip, `Rbc` persistence range) are in the README and trial 14 passed on them. Trial 14's one remaining point, the `InvalidConfig` field names, is now in the README; the one sentence that added it has had no trial of its own yet.
 
 Any README change that touches these is followed by a new trial, recorded here.

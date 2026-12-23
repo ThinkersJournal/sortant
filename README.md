@@ -5,9 +5,9 @@ Rank fusion: combine several ranked lists into one decision. Published on crates
 **What exists today.** The module `sortant::fuse` holds one entry point, the function `fuse(lists, &method, &Options)`, over ranked or scored lists, with
 typed errors, f64 arithmetic that is bit-identical across platforms, a total tie-break order, no dependencies and no
 `unsafe`. Rank methods: RRF, ISR, RBC, Borda, Condorcet, Copeland, median rank. Score methods: weighted, CombSUM, CombMNZ,
-CombMAX/MIN/MED/ANZ, DBSF, standardised. Two-list wrappers `rrf`, `borda`, `weighted`, `combsum`, `combmnz`, `condorcet`, `copeland`, `median_rank`, `dbsf`, `combmax`, `combmin`, `combmed`, `combanz` (`isr`, `rbc` and `standardized` take a parameter, so use `fuse`). Every method is
-tested against rankops 0.3.0 where its behaviour is correct. That version is pinned (`=0.3.0`, not the latest) on purpose: it is the
-parity-test oracle the code was derived from, a dev-dependency only, never a runtime dependency. The decisions are in
+CombMAX/MIN/MED/ANZ, DBSF, standardised. Two-list wrappers `rrf`, `borda`, `weighted`, `combsum`, `combmnz`, `condorcet`, `copeland`, `median_rank`, `dbsf`, `combmax`, `combmin`, `combmed`, `combanz`, `isr` (`k = 1`), `rbc` (persistence 0.8) and `standardized` (clip -3 to 3); for another constant use `fuse` with `RankMethod::Isr { k }`, `RankMethod::Rbc { persistence }` or `ScoreMethod::Standardized { clip_min, clip_max }`. The wrappers take their lists by reference and do not consume them. `persistence` must lie strictly between 0 and 1, and `clip_min` and `clip_max` are finite z-score limits with `clip_min <= clip_max` (for example `-2.0` and `2.0`). Ids can be any type that is `Clone + Eq + Hash`, such as `&str` or `String`, and `fused.items` returns them as given. Every method is
+tested against rankops 0.5.1 where its behaviour is correct. rankops is the parity-test oracle (pinned `=0.5.1`), a
+dev-dependency only, never a runtime dependency. The decisions are in
 `docs/CONTRACT.md`; remaining work is in `ROADMAP.md`. The code began as a fork of rankops 0.3.0 and was rewritten method by
 method; the old f32 API is gone.
 
@@ -53,7 +53,7 @@ assert_eq!(fused.items.len(), 3);
 ```
 
 `top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError` (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
-`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. Min-max
+`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. A configuration value out of range is `InvalidConfig { parameter, value }` (`parameter` is a `&'static str` such as `"persistence"`, `value` the `f64` refused), shown as ``configuration `persistence` = 1 is out of range``. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 

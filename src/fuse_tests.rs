@@ -1063,6 +1063,81 @@ fn remaining_wrappers_equal_fuse() {
 }
 
 #[test]
+fn parameter_wrappers_equal_fuse_with_their_documented_constants() {
+    use crate::fuse::{isr, rbc, standardized};
+    let (ra, rb) = (r(&["x", "y", "w"]), r(&["y", "z", "x"]));
+    let (sa, sb) = (
+        s(&[("x", 3.0), ("y", 2.0), ("w", 1.0)]),
+        s(&[("y", 5.0), ("z", 1.0)]),
+    );
+    let o = Options::new();
+    for (got, m) in [
+        (isr(&ra, &rb), RankMethod::Isr { k: 1.0 }),
+        (rbc(&ra, &rb), RankMethod::Rbc { persistence: 0.8 }),
+    ] {
+        assert_eq!(got, fuse(&[ra.clone(), rb.clone()], &m, &o));
+    }
+    assert_eq!(
+        standardized(&sa, &sb),
+        fuse(
+            &[sa.clone(), sb.clone()],
+            &ScoreMethod::Standardized {
+                clip_min: -3.0,
+                clip_max: 3.0
+            },
+            &o
+        )
+    );
+}
+
+proptest! {
+    #[test]
+    fn every_wrapper_equals_fuse_on_any_two_lists(
+        ga in arb_ranked(),
+        gb in arb_ranked(),
+        raw_a in prop::collection::vec((0u8..8, any::<f64>()), 0..8),
+        raw_b in prop::collection::vec((0u8..8, any::<f64>()), 0..8),
+    ) {
+        use crate::fuse::{
+            borda, combanz, combmax, combmed, combmin, combmnz, combsum, condorcet, copeland, dbsf, isr,
+            median_rank, rbc, rrf, standardized, weighted,
+        };
+        let a = Ranked::new(ga.concat().into_iter().fold(Vec::new(), |mut v: Vec<u8>, x| { if !v.contains(&x) { v.push(x); } v }));
+        let b = Ranked::new(gb.concat().into_iter().fold(Vec::new(), |mut v: Vec<u8>, x| { if !v.contains(&x) { v.push(x); } v }));
+        let o = Options::new();
+        let rl = [a.clone(), b.clone()];
+        let rank_cases: [(Result<_, _>, RankMethod); 7] = [
+            (rrf(&a, &b), RRF),
+            (borda(&a, &b), RankMethod::Borda),
+            (condorcet(&a, &b), RankMethod::Condorcet),
+            (copeland(&a, &b), RankMethod::Copeland),
+            (median_rank(&a, &b), RankMethod::MedianRank),
+            (isr(&a, &b), RankMethod::Isr { k: 1.0 }),
+            (rbc(&a, &b), RankMethod::Rbc { persistence: 0.8 }),
+        ];
+        for (got, m) in rank_cases {
+            prop_assert_eq!(got, fuse(&rl, &m, &o));
+        }
+        let (sa, sb) = (Scored::new(raw_a), Scored::new(raw_b));
+        let sl = [sa.clone(), sb.clone()];
+        let score_cases: [(Result<_, _>, ScoreMethod); 9] = [
+            (weighted(&sa, &sb), ScoreMethod::Weighted),
+            (combsum(&sa, &sb), ScoreMethod::CombSum),
+            (combmnz(&sa, &sb), ScoreMethod::CombMnz),
+            (dbsf(&sa, &sb), ScoreMethod::Dbsf),
+            (combmax(&sa, &sb), ScoreMethod::CombMax),
+            (combmin(&sa, &sb), ScoreMethod::CombMin),
+            (combmed(&sa, &sb), ScoreMethod::CombMed),
+            (combanz(&sa, &sb), ScoreMethod::CombAnz),
+            (standardized(&sa, &sb), ScoreMethod::Standardized { clip_min: -3.0, clip_max: 3.0 }),
+        ];
+        for (got, m) in score_cases {
+            prop_assert_eq!(got, fuse(&sl, &m, &o));
+        }
+    }
+}
+
+#[test]
 fn wrappers_report_errors() {
     use crate::fuse::{rrf, weighted};
     assert!(matches!(

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.16 - 2026-12-23 (allocated by pm-assist; docs only, not breaking)
+
+- Docs: rank-fusion wrappers (isr, rbc, standardized), proptest over all 16 wrappers, README additions and the force-veto example.
+
 ## 0.2.15 - 2026-12-21 (allocated by pm-assist; docs only, not breaking)
 
 - Docs: fresh-eyes trials 9 and 10; the fuse.rs mutation re-run after the wrappers.
