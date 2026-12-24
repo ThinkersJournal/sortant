@@ -79,3 +79,19 @@ fn equal_positions_from_different_lists_add_their_weights() {
     let a = out.items.iter().find(|(id, _)| *id == "a").unwrap().1;
     assert!((a - 1.0 / 3.5).abs() < 1e-15, "got {a}");
 }
+
+#[test]
+fn error_display_texts_and_fused_traits_match_the_readme() {
+    // Trial 31: the README states these two messages and that `Fused` is `Clone + Debug + PartialEq`.
+    let nan = FuseError::NonFiniteScore { list: 0, index: 1 };
+    assert_eq!(nan.to_string(), "score 1 of list 0 is NaN or infinite");
+    let dup = FuseError::DuplicateId { list: 0, index: 1 };
+    assert_eq!(
+        dup.to_string(),
+        "item 1 of list 0 repeats an id already in that list"
+    );
+    let lists = [Ranked::new(vec!["a"]), Ranked::new(vec!["a"])];
+    let f = fuse(&lists, &RankMethod::Borda, &Options::new()).unwrap();
+    assert_eq!(f.clone(), f);
+    assert!(format!("{f:?}").contains("items"));
+}

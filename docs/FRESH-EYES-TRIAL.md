@@ -49,3 +49,4 @@ a build actually ran. Builds go through the build slot, so the slot wait is reco
 - Trial 13's three points (id type, `Standardized` clip, `Rbc` persistence range) are in the README and trial 14 passed on them. Trial 14's one remaining point, the `InvalidConfig` field names, is now in the README; the one sentence that added it has had no trial of its own yet.
 
 Any README change that touches these is followed by a new trial, recorded here.
+| 31 | `d224911` (`u32` and `String` ids; Borda, weighted DBSF with force, veto and `top_k`, weighted `MedianRank` with a `move` tie-break closure; duplicate, NaN and length-mismatch errors) | path | compiled and ran first try; 4/4 steps matched; 10 self-reported guesses, 7 settled by the README, 3 not: `Fused` traits and the `Display` text of `NonFiniteScore` and `DuplicateId` (now stated in the README and pinned by a test), and `u32` closure annotations (README gives the `Fn(&Id, &Id)` signature). Slot wait 826 s |
