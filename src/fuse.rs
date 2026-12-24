@@ -220,7 +220,7 @@ pub enum RankMethod {
 }
 
 /// Methods that read scores in [`Scored`] lists. Every method but `Dbsf`, `Standardized` and the raw `CombMax/Min/Med/Anz` min-max normalises each list first (contract D16, D17:
-/// a constant list normalises to 0.5, a range that overflows is [`FuseError::RangeOverflow`]); absent items get 0.
+/// a constant list normalises to 0.5, a range that overflows is [`FuseError::RangeOverflow`]); in the summing methods absent items get 0, while `CombMax/Min/Med/Anz` look only at the lists that contain the item.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub enum ScoreMethod {

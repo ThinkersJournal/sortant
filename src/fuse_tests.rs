@@ -1091,6 +1091,45 @@ fn parameter_wrappers_equal_fuse_with_their_documented_constants() {
 }
 
 proptest! {
+    /// The scored wrappers on valid input: unique ids, finite scores, so every case compares fused output
+    /// (the `is_ok` assertion proves it); the test below feeds arbitrary `f64` and duplicates to cover the error path.
+    #[test]
+    fn every_scored_wrapper_equals_fuse_on_valid_lists(
+        raw_a in prop::collection::vec((0u8..8, -1.0e6f64..1.0e6), 0..8),
+        raw_b in prop::collection::vec((0u8..8, -1.0e6f64..1.0e6), 0..8),
+    ) {
+        use crate::fuse::{combanz, combmax, combmed, combmin, combmnz, combsum, dbsf, standardized, weighted};
+        let dedup = |raw: Vec<(u8, f64)>| {
+            let mut out: Vec<(u8, f64)> = Vec::new();
+            for (id, score) in raw {
+                if !out.iter().any(|(seen, _)| *seen == id) {
+                    out.push((id, score));
+                }
+            }
+            Scored::new(out)
+        };
+        let (sa, sb) = (dedup(raw_a), dedup(raw_b));
+        let sl = [sa.clone(), sb.clone()];
+        let o = Options::new();
+        let cases: [(Result<_, _>, ScoreMethod); 9] = [
+            (weighted(&sa, &sb), ScoreMethod::Weighted),
+            (combsum(&sa, &sb), ScoreMethod::CombSum),
+            (combmnz(&sa, &sb), ScoreMethod::CombMnz),
+            (dbsf(&sa, &sb), ScoreMethod::Dbsf),
+            (combmax(&sa, &sb), ScoreMethod::CombMax),
+            (combmin(&sa, &sb), ScoreMethod::CombMin),
+            (combmed(&sa, &sb), ScoreMethod::CombMed),
+            (combanz(&sa, &sb), ScoreMethod::CombAnz),
+            (standardized(&sa, &sb), ScoreMethod::Standardized { clip_min: -3.0, clip_max: 3.0 }),
+        ];
+        for (got, m) in cases {
+            prop_assert!(got.is_ok(), "{:?}", got);
+            prop_assert_eq!(got, fuse(&sl, &m, &o));
+        }
+    }
+}
+
+proptest! {
     #[test]
     fn every_wrapper_equals_fuse_on_any_two_lists(
         ga in arb_ranked(),
