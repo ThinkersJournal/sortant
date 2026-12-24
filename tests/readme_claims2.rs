@@ -40,11 +40,14 @@ fn error_field_types_are_usize_and_static_str_and_f64() {
     if let FuseError::InvalidConfig { parameter, value } = e {
         let _p: &'static str = parameter;
         let _v: f64 = value;
+        assert_eq!(parameter, "persistence");
+        assert_eq!(value, 1.0);
     }
     let e = FuseError::DuplicateId { list: 1, index: 2 };
     if let FuseError::DuplicateId { list, index } = e {
         let _l: usize = list;
         let _i: usize = index;
+        assert_eq!((list, index), (1, 2));
     }
 }
 
