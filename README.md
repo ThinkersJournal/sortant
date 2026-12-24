@@ -116,6 +116,22 @@ RRF adds `1 / (k + rank)`; ISR adds `1 / sqrt(k + pos)`; RBC adds `(1 - p) * p^p
 DBSF turns each list into `z = (s - mean) / std` (population standard deviation) clamped to `[-3, 3]`, then `z / 6 + 0.5`
 (a list with `std <= 1e-9` gives 0.5); CombMED is the median of the id's scores over the lists that contain it (for two
 values, their mean); CombANZ is the mean of the id's non-zero scores over the lists that contain it (all zero gives 0).
+Standardised does the same z-scores clamped to `[clip_min, clip_max]` and adds them as they are, with no `z / 6 + 0.5` and an absent id adding 0 (a list with `std <= 1e-9` gives 0 for every id).
+For the pairwise rank methods, one list prefers the id with the better position, and an id present in a list beats one absent from it; an id beats another when the lists preferring it carry more than half the total weight. Condorcet's score is the number of other ids the id beats; Copeland's is its wins minus its losses (a pair with equal weight on both sides counts for neither); MedianRank's is `1 / (1 + median)` of the id's 0-based positions, where a list without the id counts as position `longest list length + 1`.
+
+```rust
+use sortant::fuse::{Options, RankMethod, Ranked, fuse};
+
+// Hand-checked on [m, n, o] and [n, o, p]. n beats o and p in both lists that hold them, but against m the lists split 1 to 1
+// (list 1 prefers m, list 2 prefers n because m is absent there), which is not more than half; so n beats 2 ids. o beats only p,
+// and m beats nobody (against p the lists split 1 to 1 as well). Copeland: n wins against o and p and ties m (+2); o beats p,
+// loses to n and ties m (0); m ties all three (0); p loses to n and o and ties m (-2).
+let lists = [Ranked::new(vec!["m", "n", "o"]), Ranked::new(vec!["n", "o", "p"])];
+let condorcet = fuse(&lists, &RankMethod::Condorcet, &Options::new()).unwrap().items;
+assert_eq!(condorcet, [("n", 2.0), ("o", 1.0), ("m", 0.0), ("p", 0.0)]);
+let copeland = fuse(&lists, &RankMethod::Copeland, &Options::new()).unwrap().items;
+assert_eq!(copeland, [("n", 2.0), ("m", 0.0), ("o", 0.0), ("p", -2.0)]);
+```
 
 What each score method returns, as exact values. List A is `a: 10, b: 4, c: 1`, list B is `b: 0.8, c: 0.2, d: 0.5`, weights `[2.0, 0.5]`
 (`id` is missing from a list: CombMAX/MIN/MED/ANZ use only the lists that contain it; CombMNZ is the sum of the min-max
