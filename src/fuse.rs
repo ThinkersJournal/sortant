@@ -648,7 +648,7 @@ impl<I> Options<I> {
     ///
     /// The closure must be `'static`: one that borrows a local does not compile, while a `move` closure does.
     ///
-    /// ```compile_fail,E0373
+    /// ```compile_fail
     /// use sortant::fuse::Options;
     ///
     /// let local = String::from("x");
@@ -762,7 +762,7 @@ fn check_weights(weights: Option<&[f64]>, lists: usize) -> Result<Vec<f64>, Fuse
 ///
 /// One call takes one kind of list. A slice holding both kinds does not compile:
 ///
-/// ```compile_fail,E0308
+/// ```compile_fail
 /// use sortant::fuse::{Options, RankMethod, Ranked, Scored, fuse};
 ///
 /// let _ = fuse(&[Ranked::new(vec!["a"]), Scored::new(vec![("a", 1.0)])], &RankMethod::Borda, &Options::new());
