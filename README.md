@@ -254,7 +254,7 @@ assert_eq!(ranked.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a"
 
 Without the annotations the closure does not compile, because the id type is not known when the closure is checked:
 
-```rust,compile_fail
+```rust,compile_fail,E0282
 use sortant::fuse::{Options, RankMethod, Ranked, fuse};
 
 let lists = [Ranked::new(vec!["a", "b"])];

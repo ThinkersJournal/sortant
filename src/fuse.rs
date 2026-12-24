@@ -645,6 +645,28 @@ impl<I> Options<I> {
     /// Break equal scores with `cmp` (`Less` puts the first argument earlier). It is run by SortAnt's own safe sort,
     /// so an inconsistent comparator cannot panic (its order is then unspecified but deterministic); a closure that
     /// itself panics propagates.
+    ///
+    /// The closure must be `'static`: one that borrows a local does not compile, while a `move` closure does.
+    ///
+    /// ```compile_fail,E0373
+    /// use sortant::fuse::Options;
+    ///
+    /// let local = String::from("x");
+    /// let _ = Options::<u8>::new().tie_break_by(|a, b| {
+    ///     let _ = &local;
+    ///     a.cmp(b)
+    /// });
+    /// ```
+    ///
+    /// ```
+    /// use sortant::fuse::Options;
+    ///
+    /// let local = String::from("x");
+    /// let _ = Options::<u8>::new().tie_break_by(move |a, b| {
+    ///     let _ = &local;
+    ///     a.cmp(b)
+    /// });
+    /// ```
     #[must_use]
     pub fn tie_break_by(mut self, cmp: impl Fn(&I, &I) -> Ordering + 'static) -> Self {
         self.tie_break = Some(TieBreak::Comparator(Box::new(cmp)));
@@ -736,6 +758,23 @@ fn check_weights(weights: Option<&[f64]>, lists: usize) -> Result<Vec<f64>, Fuse
 /// let fused = fuse(&lists, &RankMethod::Rrf { k: 60.0 }, &options).unwrap();
 /// assert_eq!(fused.items.len(), 1);
 /// assert_eq!(fused.items[0].0, "a");
+/// ```
+///
+/// One call takes one kind of list. A slice holding both kinds does not compile:
+///
+/// ```compile_fail,E0308
+/// use sortant::fuse::{Options, RankMethod, Ranked, Scored, fuse};
+///
+/// let _ = fuse(&[Ranked::new(vec!["a"]), Scored::new(vec![("a", 1.0)])], &RankMethod::Borda, &Options::new());
+/// ```
+///
+/// The same call with two ranked lists compiles and runs:
+///
+/// ```
+/// use sortant::fuse::{Options, RankMethod, Ranked, fuse};
+///
+/// let lists = [Ranked::new(vec!["a"]), Ranked::new(vec!["a"])];
+/// assert!(fuse(&lists, &RankMethod::Borda, &Options::new()).is_ok());
 /// ```
 ///
 /// # Errors
