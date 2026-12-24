@@ -4,6 +4,19 @@
 use std::fmt;
 
 /// What is wrong with a weight vector (see [`FuseError::InvalidWeights`]).
+///
+/// `#[non_exhaustive]`, so a `match` on it from another crate needs a wildcard arm:
+///
+/// ```compile_fail,E0004
+/// use sortant::error::WeightProblem;
+/// fn name(w: WeightProblem) -> &'static str {
+///     match w {
+///         WeightProblem::NotFinite { .. } => "nan",
+///         WeightProblem::Negative { .. } => "neg",
+///         WeightProblem::ZeroSum => "zero",
+///     }
+/// }
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum WeightProblem {
@@ -22,6 +35,28 @@ pub enum WeightProblem {
 }
 
 /// Why a fusion request was refused. Nothing in SortAnt answers bad input with an empty result.
+///
+/// `FuseError` lives in `sortant::error`, not `sortant::fuse`:
+///
+/// ```compile_fail,E0603
+/// use sortant::fuse::FuseError;
+/// ```
+///
+/// It is `#[non_exhaustive]`, so a `match` on it from another crate needs a wildcard arm:
+///
+/// ```compile_fail,E0004
+/// use sortant::error::FuseError;
+/// fn name(e: FuseError) -> &'static str {
+///     match e {
+///         FuseError::NonFiniteScore { .. } => "score",
+///         FuseError::DuplicateId { .. } => "duplicate",
+///         FuseError::InvalidWeights(_) => "weights",
+///         FuseError::InvalidConfig { .. } => "config",
+///         FuseError::LengthMismatch { .. } => "length",
+///         FuseError::RangeOverflow { .. } => "overflow",
+///     }
+/// }
+/// ```
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum FuseError {
