@@ -53,7 +53,7 @@ assert_eq!(fused.items.len(), 3);
 ```
 
 `top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError`, imported as `sortant::error::FuseError` (not from `sortant::fuse`); it is `#[non_exhaustive]`, so a `match` on it needs a wildcard arm (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
-`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`. A configuration value out of range is `InvalidConfig { parameter, value }` (`parameter` is a `&'static str` such as `"persistence"`, `value` the `f64` refused), shown as ``configuration `persistence` = 1 is out of range``. Min-max
+`DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`, shown as `expected length 2, got 1`. A configuration value out of range is `InvalidConfig { parameter, value }` (`parameter` is a `&'static str` such as `"persistence"`, `value` the `f64` refused), shown as ``configuration `persistence` = 1 is out of range``. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 
@@ -117,7 +117,7 @@ DBSF turns each list into `z = (s - mean) / std` (population standard deviation)
 (a list with `std <= 1e-9` gives 0.5); CombMED is the median of the id's scores over the lists that contain it (for two
 values, their mean); CombANZ is the mean of the id's non-zero scores over the lists that contain it (all zero gives 0).
 Standardised does the same z-scores clamped to `[clip_min, clip_max]` and adds them as they are, with no `z / 6 + 0.5` and an absent id adding 0 (a list with `std <= 1e-9` gives 0 for every id).
-For the pairwise rank methods, one list prefers the id with the better position, and an id present in a list beats one absent from it; an id beats another when the lists preferring it carry more than half the total weight. Condorcet's score is the number of other ids the id beats; Copeland's is its wins minus its losses (a pair with equal weight on both sides counts for neither); MedianRank's is `1 / (1 + median)` of the id's 0-based positions, where a list without the id counts as position `longest list length + 1`.
+For the pairwise rank methods, one list prefers the id with the better position, and an id present in a list beats one absent from it; an id beats another when the lists preferring it carry more than half the total weight. Condorcet's score is the number of other ids the id beats; Copeland's is its wins minus its losses (a pair with equal weight on both sides counts for neither); MedianRank's is `1 / (1 + median)` of the id's 0-based positions, where a list without the id counts as position `longest list length + 1`. The median is weighted: sort the id's positions, take the first position where the cumulative list weight reaches half the total, and if it reaches exactly half, the midpoint of that position and the next one (so it can be fractional).
 
 ```rust
 use sortant::fuse::{Options, RankMethod, Ranked, fuse};
@@ -131,6 +131,15 @@ let condorcet = fuse(&lists, &RankMethod::Condorcet, &Options::new()).unwrap().i
 assert_eq!(condorcet, [("n", 2.0), ("o", 1.0), ("m", 0.0), ("p", 0.0)]);
 let copeland = fuse(&lists, &RankMethod::Copeland, &Options::new()).unwrap().items;
 assert_eq!(copeland, [("n", 2.0), ("m", 0.0), ("o", 0.0), ("p", -2.0)]);
+
+// MedianRank with weights [1, 2, 1] on [1, 2, 3, 4], [2, 4, 1] and [4, 3, 2]; a list without the id counts as position 5 (4 + 1).
+// Hand-checked: id 2 has positions 1 (weight 1), 0 (weight 2), 2 (weight 1), sorted 0, 1, 2; the cumulative weight is 2 after
+// position 0, exactly half of 4, so the median is the midpoint of 0 and 1, 0.5, and the score is 1 / 1.5. Id 3 has positions
+// 2, 5 (absent, weight 2) and 1, sorted 1, 2, 5; the cumulative weight is exactly half at 2, so the median is (2 + 5) / 2 = 3.5
+// and the score is 1 / 4.5. Id 4 (positions 3, 1, 0) has median 1, id 1 (positions 0, 2, 5) has median 2.
+let ranked = [Ranked::new(vec![1u32, 2, 3, 4]), Ranked::new(vec![2, 4, 1]), Ranked::new(vec![4, 3, 2])];
+let median = fuse(&ranked, &RankMethod::MedianRank, &Options::new().weights(vec![1.0, 2.0, 1.0])).unwrap().items;
+assert_eq!(median, [(2, 0.6666666666666666), (4, 0.5), (1, 0.3333333333333333), (3, 0.2222222222222222)]);
 ```
 
 What each score method returns, as exact values. List A is `a: 10, b: 4, c: 1`, list B is `b: 0.8, c: 0.2, d: 0.5`, weights `[2.0, 0.5]`
