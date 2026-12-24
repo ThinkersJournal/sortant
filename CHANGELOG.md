@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.17 - 2026-12-24 (allocated by pm-assist; docs and tests only, not breaking)
+
+- README definitions and worked values, edge-input tests, one proptest, trial rows 15-30.
+
 ## 0.2.16 - 2026-12-23 (allocated by pm-assist; docs only, not breaking)
 
 - Docs: rank-fusion wrappers (isr, rbc, standardized), proptest over all 16 wrappers, README additions and the force-veto example.
