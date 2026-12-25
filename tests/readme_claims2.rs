@@ -90,6 +90,21 @@ fn error_display_texts_and_fused_traits_match_the_readme() {
         dup.to_string(),
         "item 1 of list 0 repeats an id already in that list"
     );
+    let zero = fuse(
+        &[Ranked::new(vec!["a"])],
+        &RankMethod::Borda,
+        &Options::new().weights(vec![0.0]),
+    )
+    .unwrap_err();
+    assert_eq!(zero.to_string(), "all weights are zero");
+    let half = FuseError::InvalidConfig {
+        parameter: "persistence",
+        value: 1.5,
+    };
+    assert_eq!(
+        half.to_string(),
+        "configuration `persistence` = 1.5 is out of range"
+    );
     let lists = [Ranked::new(vec!["a"]), Ranked::new(vec!["a"])];
     let f = fuse(&lists, &RankMethod::Borda, &Options::new()).unwrap();
     assert_eq!(f.clone(), f);
