@@ -166,3 +166,11 @@ Rerun: cargo-mutants 27.1.0, `cargo mutants --file src/norm.rs --file src/pairwi
 `norm.rs:27` stays an equivalent, reasoned, not proven (the mutant was not hand-applied): the only difference is the zero
 sign of `max`, which changes only `range = max - min`, and a zero range cannot reach that line because `max == min`
 returns `0.5` first; a non-zero range is the same number either way.
+
+Second run on the same two files, 2026-12-25: `cargo mutants --file src/norm.rs --file src/pairwise.rs --no-shuffle -j2`,
+the `src/` at `f3c387d` (the log does not print the commit; the worktree was at `f3c387d` and nothing was pushed after
+submit). **160 mutants: 145 caught, 14 unviable, 1 missed**, the same `src/norm.rs:27:14`. Equivalent, reasoned from the
+code, not proven by a test: `min_max` takes `f64`, `max` is read only by `max == min` (`0.0` and `-0.0` compare equal) and
+by `max - min` as the minuend, so when `max` is a zero and `min` is below it, `0 - min` and `-0 - min` are the same bits,
+and when `min` is also a zero the `max == min` branch returns before the subtraction. NaN is excluded by `check_scored`,
+and `s > max` and `s >= max` are both false for NaN.
