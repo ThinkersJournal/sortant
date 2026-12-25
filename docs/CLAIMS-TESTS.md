@@ -10,7 +10,7 @@ the code, so the reason a block fails is pinned by the compiling control beside 
 | 6 | `Ranked` and `Scored` are `Debug` and `PartialEq` | `tests/readme_claims.rs` `ranked_and_scored_compare_and_print` | yes: `assert_ne!` made `assert_eq!`, failed this test only (bc1b7dc) |
 | 10 | `FuseError` is not exported from `sortant::fuse` | `compile_fail` doctest on `FuseError` (`use sortant::fuse::FuseError;`) | yes: path changed to `sortant::error::FuseError`, `error::FuseError` line 41 failed (bc1b7dc) |
 | 11 | `FuseError` is `#[non_exhaustive]` | `compile_fail` doctest (a `match` without a wildcard) | yes: removing the attribute failed `error::FuseError` line 47 only (3 passed, 1 failed), on the pre-merge head of #26 |
-| 13, 28 | `InvalidConfig` carries the refused value and prints it | `invalid_config_carries_the_refused_value_and_prints_it` | break written for each (message text; `clip_min` parameter), not run (anchors match once) |
+| 13, 28 | `InvalidConfig` carries the refused value and prints it | `invalid_config_carries_the_refused_value_and_prints_it` | yes: message text changed, then `parameter` changed to `clip_max`; both failed this test only (bc1b7dc) |
 | 17 | `tie_break_by` needs a `'static` closure | `compile_fail` doctest on `Options::tie_break_by`, control beside it | yes: the borrowing closure made `move`, doctest failed |
 | 19 | the unannotated closure does not compile | README `compile_fail` block, control above it | yes: annotations added, doctest failed |
 | 27 | field types and values of `InvalidConfig` and `DuplicateId` | `tests/readme_claims2.rs` `error_field_types_are_usize_and_static_str_and_f64` | yes: three value breaks failed by assertion |
