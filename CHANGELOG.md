@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.18 - 2026-12-25 (allocated by pm-assist; docs and tests only, not breaking)
+
+- Tests for README claims, compile-fail error doctests, lockfile update.
+
 ## 0.2.17 - 2026-12-24 (allocated by pm-assist; docs and tests only, not breaking)
 
 - README definitions and worked values, edge-input tests, one proptest, trial rows 15-30.
