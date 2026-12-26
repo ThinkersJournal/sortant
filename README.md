@@ -42,6 +42,17 @@ Scored lists (BM25 next to cosine, say) go through the same entry point. `Scored
 `Dbsf` uses mean and standard deviation, `Standardized { clip_min, clip_max }` uses clamped z-scores, and `CombMax`, `CombMin`,
 `CombMed`, `CombAnz` combine raw scores. Everything is in `sortant::fuse`.
 
+To use a scored list where ranks are wanted (a rank method), `Scored::into_ranked()` takes the list by value and returns `Result<Ranked<Id>, FuseError>`: it
+checks the list the way `fuse` does (a NaN or infinite score is `NonFiniteScore`, a repeated id is `DuplicateId`, both with list
+index 0) and orders the ids by score, highest first, equal scores in input order.
+
+```rust
+use sortant::fuse::Scored;
+
+let ranked = Scored::new(vec![("a", 1.0), ("b", 3.0), ("c", 1.0), ("d", 2.0)]).into_ranked().unwrap();
+assert_eq!(ranked.as_slice(), ["b", "d", "a", "c"]);
+```
+
 ```rust
 use sortant::fuse::{Options, ScoreMethod, Scored, fuse};
 
