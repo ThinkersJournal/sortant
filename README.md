@@ -63,13 +63,33 @@ let fused = fuse(&[bm25, cosine], &ScoreMethod::CombSum, &options).unwrap();
 assert_eq!(fused.items.len(), 3);
 ```
 
-`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError`, imported as `sortant::error::FuseError` (not from `sortant::fuse`); it is `#[non_exhaustive]`, so a `match` on it needs a wildcard arm (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
+`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`, and a weight of `0.0` on one list is valid (that list adds nothing; only all weights zero is an error). Errors are the typed `FuseError`, imported as `sortant::error::FuseError` (not from `sortant::fuse`); it is `#[non_exhaustive]`, so a `match` on it needs a wildcard arm (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
 `DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`, shown as `expected length 2, got 1`. A non-finite score is shown as `score 1 of list 0 is NaN or infinite` and a repeated id as `item 1 of list 0 repeats an id already in that list` (`index` and `list` as in the variant). Weights that are all zero are shown as `all weights are zero`, and an `InvalidConfig` value prints as Rust prints an `f64` (`1.5` as `1.5`, `1.0` as `1`). `Fused` implements `Clone`, `Debug` and `PartialEq`. A configuration value out of range is `InvalidConfig { parameter, value }` (`parameter` is a `&'static str` such as `"persistence"`, `value` the `f64` refused), shown as ``configuration `persistence` = 1 is out of range``. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 
+```rust
+use sortant::fuse::{Options, ScoreMethod, Scored, fuse};
+
+let lists = [
+    Scored::new(vec![("a", 10.0), ("b", 6.0), ("c", 2.0)]),
+    Scored::new(vec![("b", 0.9), ("c", 0.5), ("d", 0.1)]),
+];
+let all = fuse(&lists, &ScoreMethod::Dbsf, &Options::new()).unwrap();
+let vetoed = fuse(&lists, &ScoreMethod::Dbsf, &Options::new().veto(["a"])).unwrap();
+// The vetoed id is only dropped: every other score is unchanged.
+let without_a: Vec<_> = all.items.iter().filter(|(id, _)| *id != "a").cloned().collect();
+assert_eq!(vetoed.items, without_a);
+
+// A zero weight is valid: that list adds nothing.
+let zero = fuse(&lists, &ScoreMethod::CombSum, &Options::new().weights(vec![1.0, 0.0])).unwrap();
+let first_only = fuse(&lists[..1], &ScoreMethod::CombSum, &Options::new()).unwrap();
+assert_eq!(zero.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["a", "b", "c", "d"]);
+assert_eq!(&zero.items[..3], &first_only.items[..]);
+```
+
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
-(`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
+(`force`) come before all others, ordered among themselves by score; `veto` removes ids after every score is computed, so a vetoed id still counts in the other ids' normalisation and the remaining scores are the ones the unvetoed run gives; `top_k` then cuts the list, so forced ids
 use up slots; `top_k(0)` is not an error, it returns `Ok` with no `items`. `conflicts` holds the ids named in both `veto` and `force` that appear in at least one list (an id in no list is never reported), whatever `top_k` is; those ids are vetoed, so they are not in `items`. A forced id keeps its own
 fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). An empty list is valid and contributes nothing (an empty list among others changes no score; with no lists, or only empty ones, `items` is empty). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
