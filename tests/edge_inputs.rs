@@ -236,3 +236,11 @@ fn an_empty_list_among_others_changes_no_score() {
     assert_eq!(with_empty, alone);
     assert_eq!(with_empty.items, vec![("a", 4.0), ("b", 2.0)]);
 }
+
+#[test]
+fn conflicts_ignore_top_k_and_need_the_id_in_a_list() {
+    let options = Options::new().veto(["a", "z"]).force(["a", "z"]).top_k(0);
+    let fused = fuse(&[two()], &RankMethod::Borda, &options).unwrap();
+    assert!(fused.items.is_empty());
+    assert_eq!(fused.conflicts, vec!["a"]);
+}
