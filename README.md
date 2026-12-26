@@ -89,7 +89,7 @@ assert!(fused.items.iter().all(|(id, _)| *id != "b"));
 Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) take `Scored` lists of `(id, f64)` and normalise
 different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Items with equal fused scores keep the order in which they first appear in the input lists unless you set a tie-break:
 `tie_break_by` takes a closure `Fn(&Id, &Id) -> std::cmp::Ordering + 'static` (`Less` puts the first argument first; with `&str` ids annotate the parameters: `|x: &&str, y: &&str| x.cmp(y)`), and
-`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Errors:
+`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Only one tie-break is active: the setter called last replaces the earlier one. Errors:
 `NonFiniteScore { list, index }` is a NaN or infinite score, `DuplicateId { list, index }` an id repeated inside one list (`index` is the position of the second occurrence),
 `InvalidWeights(WeightProblem)` a negative, non-finite or all-zero `weights` (`WeightProblem::Negative { index }`, `NotFinite { index }`, `ZeroSum`), `LengthMismatch { expected, got }` a
 `weights` list that does not match the number of lists, `InvalidConfig { parameter, value }` a method parameter out of
@@ -261,6 +261,14 @@ let ranker = Ranked::new(vec!["b", "a"]);
 let by_ranker = Options::new().tie_break_ranker(&ranker);
 let ranked = fuse(&lists, &method, &by_ranker).unwrap();
 assert_eq!(ranked.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
+
+// Only the setter called last applies.
+let ranker_then_by = Options::new().tie_break_ranker(&ranker).tie_break_by(|x: &&str, y: &&str| x.cmp(y));
+let first = fuse(&lists, &method, &ranker_then_by).unwrap();
+assert_eq!(first.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["a", "b", "c"]);
+let by_then_ranker = Options::new().tie_break_by(|x: &&str, y: &&str| x.cmp(y)).tie_break_ranker(&ranker);
+let second = fuse(&lists, &method, &by_then_ranker).unwrap();
+assert_eq!(second.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
 ```
 
 Without the annotations the closure does not compile, because the id type is not known when the closure is checked:

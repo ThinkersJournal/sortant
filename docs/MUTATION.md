@@ -174,3 +174,7 @@ code, not proven by a test: `min_max` takes `f64`, `max` is read only by `max ==
 by `max - min` as the minuend, so when `max` is a zero and `min` is below it, `0 - min` and `-0 - min` are the same bits,
 and when `min` is also a zero the `max == min` branch returns before the subtraction. NaN is excluded by `check_scored`,
 and `s > max` and `s >= max` are both false for NaN.
+
+`src/fuse.rs` rerun, 2026-12-26: `cargo mutants --file src/fuse.rs --no-shuffle -j2` at `436c8e2` (the SHA of the worktree when
+submitted, saved beside the log; `--list` printed 228 first). **228 mutants: 139 caught, 89 unviable, 0 missed**, the same
+counts as the `957347a` run. `src/fuse.rs` changed between the two only in doc comments and doctests.
