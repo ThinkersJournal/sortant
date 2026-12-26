@@ -42,6 +42,17 @@ Scored lists (BM25 next to cosine, say) go through the same entry point. `Scored
 `Dbsf` uses mean and standard deviation, `Standardized { clip_min, clip_max }` uses clamped z-scores, and `CombMax`, `CombMin`,
 `CombMed`, `CombAnz` combine raw scores. Everything is in `sortant::fuse`.
 
+To use a scored list where ranks are wanted (a rank method), `Scored::into_ranked()` takes the list by value and returns `Result<Ranked<Id>, FuseError>`: it
+checks the list the way `fuse` does (a NaN or infinite score is `NonFiniteScore`, a repeated id is `DuplicateId`, both with list
+index 0) and orders the ids by score, highest first, equal scores in input order.
+
+```rust
+use sortant::fuse::Scored;
+
+let ranked = Scored::new(vec![("a", 1.0), ("b", 3.0), ("c", 1.0), ("d", 2.0)]).into_ranked().unwrap();
+assert_eq!(ranked.as_slice(), ["b", "d", "a", "c"]);
+```
+
 ```rust
 use sortant::fuse::{Options, ScoreMethod, Scored, fuse};
 
@@ -59,8 +70,8 @@ scores are all equal normalises to 0.5).
 
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
 (`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
-use up slots. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
-fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
+use up slots; `top_k(0)` is not an error, it returns `Ok` with no `items`. `conflicts` holds the ids named in both `veto` and `force` that appear in at least one list (an id in no list is never reported), whatever `top_k` is; those ids are vetoed, so they are not in `items`. A forced id keeps its own
+fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). An empty list is valid and contributes nothing (an empty list among others changes no score; with no lists, or only empty ones, `items` is empty). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
@@ -78,7 +89,7 @@ assert!(fused.items.iter().all(|(id, _)| *id != "b"));
 Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) take `Scored` lists of `(id, f64)` and normalise
 different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Items with equal fused scores keep the order in which they first appear in the input lists unless you set a tie-break:
 `tie_break_by` takes a closure `Fn(&Id, &Id) -> std::cmp::Ordering + 'static` (`Less` puts the first argument first; with `&str` ids annotate the parameters: `|x: &&str, y: &&str| x.cmp(y)`), and
-`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Errors:
+`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Only one tie-break is active: the setter called last replaces the earlier one. Errors:
 `NonFiniteScore { list, index }` is a NaN or infinite score, `DuplicateId { list, index }` an id repeated inside one list (`index` is the position of the second occurrence),
 `InvalidWeights(WeightProblem)` a negative, non-finite or all-zero `weights` (`WeightProblem::Negative { index }`, `NotFinite { index }`, `ZeroSum`), `LengthMismatch { expected, got }` a
 `weights` list that does not match the number of lists, `InvalidConfig { parameter, value }` a method parameter out of
@@ -250,6 +261,14 @@ let ranker = Ranked::new(vec!["b", "a"]);
 let by_ranker = Options::new().tie_break_ranker(&ranker);
 let ranked = fuse(&lists, &method, &by_ranker).unwrap();
 assert_eq!(ranked.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
+
+// Only the setter called last applies.
+let ranker_then_by = Options::new().tie_break_ranker(&ranker).tie_break_by(|x: &&str, y: &&str| x.cmp(y));
+let first = fuse(&lists, &method, &ranker_then_by).unwrap();
+assert_eq!(first.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["a", "b", "c"]);
+let by_then_ranker = Options::new().tie_break_by(|x: &&str, y: &&str| x.cmp(y)).tie_break_ranker(&ranker);
+let second = fuse(&lists, &method, &by_then_ranker).unwrap();
+assert_eq!(second.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
 ```
 
 Without the annotations the closure does not compile, because the id type is not known when the closure is checked:
