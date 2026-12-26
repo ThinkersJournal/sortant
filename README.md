@@ -59,8 +59,8 @@ scores are all equal normalises to 0.5).
 
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
 (`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
-use up slots. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
-fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
+use up slots; `top_k(0)` is not an error, it returns `Ok` with no `items`. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
+fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). An empty list is valid and contributes nothing (an empty list among others changes no score; with no lists, or only empty ones, `items` is empty). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
