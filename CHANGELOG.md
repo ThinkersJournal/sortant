@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.19 - 2026-12-26 (allocated by pm-assist; docs and tests only, not breaking)
+
+- README claims tested; one source change in fuse.rs; trial record. No API change.
+
 ## 0.2.18 - 2026-12-25 (allocated by pm-assist; docs and tests only, not breaking)
 
 - Tests for README claims, compile-fail error doctests, lockfile update.
