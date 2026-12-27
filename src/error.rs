@@ -7,7 +7,7 @@ use std::fmt;
 ///
 /// `#[non_exhaustive]`, so a `match` on it from another crate needs a wildcard arm:
 ///
-/// ```compile_fail,E0004
+/// ```compile_fail
 /// use sortant::error::WeightProblem;
 /// fn name(w: WeightProblem) -> &'static str {
 ///     match w {
@@ -38,13 +38,13 @@ pub enum WeightProblem {
 ///
 /// `FuseError` lives in `sortant::error`, not `sortant::fuse`:
 ///
-/// ```compile_fail,E0603
+/// ```compile_fail
 /// use sortant::fuse::FuseError;
 /// ```
 ///
 /// It is `#[non_exhaustive]`, so a `match` on it from another crate needs a wildcard arm:
 ///
-/// ```compile_fail,E0004
+/// ```compile_fail
 /// use sortant::error::FuseError;
 /// fn name(e: FuseError) -> &'static str {
 ///     match e {

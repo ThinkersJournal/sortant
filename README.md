@@ -42,6 +42,17 @@ Scored lists (BM25 next to cosine, say) go through the same entry point. `Scored
 `Dbsf` uses mean and standard deviation, `Standardized { clip_min, clip_max }` uses clamped z-scores, and `CombMax`, `CombMin`,
 `CombMed`, `CombAnz` combine raw scores. Everything is in `sortant::fuse`.
 
+To use a scored list where ranks are wanted (a rank method), `Scored::into_ranked()` takes the list by value and returns `Result<Ranked<Id>, FuseError>`: it
+checks the list the way `fuse` does (a NaN or infinite score is `NonFiniteScore`, a repeated id is `DuplicateId`, both with list
+index 0) and orders the ids by score, highest first, equal scores in input order.
+
+```rust
+use sortant::fuse::Scored;
+
+let ranked = Scored::new(vec![("a", 1.0), ("b", 3.0), ("c", 1.0), ("d", 2.0)]).into_ranked().unwrap();
+assert_eq!(ranked.as_slice(), ["b", "d", "a", "c"]);
+```
+
 ```rust
 use sortant::fuse::{Options, ScoreMethod, Scored, fuse};
 
@@ -52,15 +63,35 @@ let fused = fuse(&[bm25, cosine], &ScoreMethod::CombSum, &options).unwrap();
 assert_eq!(fused.items.len(), 3);
 ```
 
-`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`. Errors are the typed `FuseError`, imported as `sortant::error::FuseError` (not from `sortant::fuse`); it is `#[non_exhaustive]`, so a `match` on it needs a wildcard arm (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
+`top_k(3)` takes a `usize`; `veto` and `force` take any iterator of ids of the same type as the lists' ids (an array, a `Vec`); `weights` takes a `Vec<f64>`, and a weight of `0.0` on one list is valid (that list adds nothing, and an id found only in such a list still appears in `items` with score 0; only all weights zero is an error). Errors are the typed `FuseError`, imported as `sortant::error::FuseError` (not from `sortant::fuse`); it is `#[non_exhaustive]`, so a `match` on it needs a wildcard arm (it implements `Debug` and `Display`; variants such as `LengthMismatch`, `NonFiniteScore`,
 `DuplicateId`, `InvalidWeights`, `InvalidConfig`, `RangeOverflow`); a `weights` list of the wrong length is `LengthMismatch { expected, got }`, shown as `expected length 2, got 1`. A non-finite score is shown as `score 1 of list 0 is NaN or infinite` and a repeated id as `item 1 of list 0 repeats an id already in that list` (`index` and `list` as in the variant). Weights that are all zero are shown as `all weights are zero`, and an `InvalidConfig` value prints as Rust prints an `f64` (`1.5` as `1.5`, `1.0` as `1`). `Fused` implements `Clone`, `Debug` and `PartialEq`. A configuration value out of range is `InvalidConfig { parameter, value }` (`parameter` is a `&'static str` such as `"persistence"`, `value` the `f64` refused), shown as ``configuration `persistence` = 1 is out of range``. Min-max
 normalisation maps each list's lowest score to 0 and highest to 1, so the lowest item of a list adds 0 from it (a list whose
 scores are all equal normalises to 0.5).
 
+```rust
+use sortant::fuse::{Options, ScoreMethod, Scored, fuse};
+
+let lists = [
+    Scored::new(vec![("a", 10.0), ("b", 6.0), ("c", 2.0)]),
+    Scored::new(vec![("b", 0.9), ("c", 0.5), ("d", 0.1)]),
+];
+let all = fuse(&lists, &ScoreMethod::Dbsf, &Options::new()).unwrap();
+let vetoed = fuse(&lists, &ScoreMethod::Dbsf, &Options::new().veto(["a"])).unwrap();
+// The vetoed id is only dropped: every other score is unchanged.
+let without_a: Vec<_> = all.items.iter().filter(|(id, _)| *id != "a").cloned().collect();
+assert_eq!(vetoed.items, without_a);
+
+// A zero weight is valid: that list adds nothing.
+let zero = fuse(&lists, &ScoreMethod::CombSum, &Options::new().weights(vec![1.0, 0.0])).unwrap();
+let first_only = fuse(&lists[..1], &ScoreMethod::CombSum, &Options::new()).unwrap();
+assert_eq!(zero.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["a", "b", "c", "d"]);
+assert_eq!(&zero.items[..3], &first_only.items[..]);
+```
+
 The result is `Fused { items, conflicts }`, both public fields: `items` is `(id, score)`, best first, except that forced ids
-(`force`) come before all others, ordered among themselves by score; `veto` removes ids; `top_k` then cuts the list, so forced ids
-use up slots. `conflicts` holds the ids named in both `veto` and `force`; those ids are vetoed, so they are not in `items`. A forced id keeps its own
-fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
+(`force`) come before all others, ordered among themselves by score; `veto` removes ids after every score is computed, so a vetoed id still counts in the other ids' normalisation and the remaining scores are the ones the unvetoed run gives; `top_k` then cuts the list, so forced ids
+use up slots; `top_k(0)` is not an error, it returns `Ok` with no `items`. `conflicts` holds the ids named in both `veto` and `force` that appear in at least one list (an id in no list is never reported), whatever `top_k` is; those ids are vetoed, so they are not in `items`. A forced id keeps its own
+fused score, so scores need not fall steadily down `items`. For the summing methods (RRF, ISR, RBC, Borda, Weighted, CombSUM, DBSF, standardised) an id missing from a list contributes 0 from it; CombMAX, CombMIN, CombMED and CombANZ look only at the lists that contain the id (a CombMIN score is the smallest of those lists' weighted scores, never 0 because of a missing list). An empty list is valid and contributes nothing (an empty list among others changes no score; with no lists, or only empty ones, `items` is empty). A `force` id that is in none of the lists adds nothing to `items` (it is not an error, and `conflicts` stays empty). Method variants without parameters are unit variants
 (`RankMethod::Borda`, `ScoreMethod::Dbsf`); only some, such as `RankMethod::Rrf { k }`, carry fields.
 
 An id named in both `veto` and `force` is vetoed, and reported in `conflicts`:
@@ -78,7 +109,7 @@ assert!(fused.items.iter().all(|(id, _)| *id != "b"));
 Rank methods (`RankMethod`) take `Ranked` lists; score methods (`ScoreMethod`) take `Scored` lists of `(id, f64)` and normalise
 different scales. `Options` setters: `weights`, `veto`, `force`, `top_k`, `tie_break_ranker`, `tie_break_by`. Items with equal fused scores keep the order in which they first appear in the input lists unless you set a tie-break:
 `tie_break_by` takes a closure `Fn(&Id, &Id) -> std::cmp::Ordering + 'static` (`Less` puts the first argument first; with `&str` ids annotate the parameters: `|x: &&str, y: &&str| x.cmp(y)`), and
-`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Errors:
+`tie_break_ranker(&ranked)` takes a `Ranked` list and orders tied items by their position in it (ids it lacks come last). Only one tie-break is active: the setter called last replaces the earlier one. Errors:
 `NonFiniteScore { list, index }` is a NaN or infinite score, `DuplicateId { list, index }` an id repeated inside one list (`index` is the position of the second occurrence),
 `InvalidWeights(WeightProblem)` a negative, non-finite or all-zero `weights` (`WeightProblem::Negative { index }`, `NotFinite { index }`, `ZeroSum`), `LengthMismatch { expected, got }` a
 `weights` list that does not match the number of lists, `InvalidConfig { parameter, value }` a method parameter out of
@@ -250,6 +281,14 @@ let ranker = Ranked::new(vec!["b", "a"]);
 let by_ranker = Options::new().tie_break_ranker(&ranker);
 let ranked = fuse(&lists, &method, &by_ranker).unwrap();
 assert_eq!(ranked.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
+
+// Only the setter called last applies.
+let ranker_then_by = Options::new().tie_break_ranker(&ranker).tie_break_by(|x: &&str, y: &&str| x.cmp(y));
+let first = fuse(&lists, &method, &ranker_then_by).unwrap();
+assert_eq!(first.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["a", "b", "c"]);
+let by_then_ranker = Options::new().tie_break_by(|x: &&str, y: &&str| x.cmp(y)).tie_break_ranker(&ranker);
+let second = fuse(&lists, &method, &by_then_ranker).unwrap();
+assert_eq!(second.items.iter().map(|(id, _)| *id).collect::<Vec<_>>(), ["b", "a", "c"]);
 ```
 
 Without the annotations the closure does not compile, because the id type is not known when the closure is checked:

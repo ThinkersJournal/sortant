@@ -227,3 +227,20 @@ fn top_k_zero_and_huge() {
     .unwrap();
     assert_eq!(all.items, vec![("a", 2.0), ("b", 1.0)]);
 }
+
+#[test]
+fn an_empty_list_among_others_changes_no_score() {
+    let alone = fuse(&[two(), two()], &RankMethod::Borda, &Options::new()).unwrap();
+    let empty = Ranked::new(Vec::<&str>::new());
+    let with_empty = fuse(&[two(), empty, two()], &RankMethod::Borda, &Options::new()).unwrap();
+    assert_eq!(with_empty, alone);
+    assert_eq!(with_empty.items, vec![("a", 4.0), ("b", 2.0)]);
+}
+
+#[test]
+fn conflicts_ignore_top_k_and_need_the_id_in_a_list() {
+    let options = Options::new().veto(["a", "z"]).force(["a", "z"]).top_k(0);
+    let fused = fuse(&[two()], &RankMethod::Borda, &options).unwrap();
+    assert!(fused.items.is_empty());
+    assert_eq!(fused.conflicts, vec!["a"]);
+}
