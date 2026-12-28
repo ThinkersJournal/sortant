@@ -350,6 +350,40 @@ mod sealed {
 }
 
 /// A list type [`fuse`] accepts: [`Ranked`] or [`Scored`]. Sealed; its methods are not public API.
+///
+/// Another type cannot implement it, because the supertrait lives in a private module. The first block names the trait
+/// in a bound and compiles; the second defines every required item and still does not compile, because `Sealed` is
+/// not nameable outside the crate.
+///
+/// ```
+/// use sortant::fuse::{Ranked, Source};
+///
+/// fn takes_a_list<S: Source<&'static str>>(_: &S) {}
+/// takes_a_list(&Ranked::new(vec!["a"]));
+/// ```
+///
+/// ```compile_fail
+/// use sortant::error::FuseError;
+/// use sortant::fuse::Source;
+///
+/// struct Mine;
+/// impl Source<&'static str> for Mine {
+///     type Method = ();
+///     fn contributions(
+///         _: &[Self],
+///         _: &(),
+///         _: &[f64],
+///     ) -> Result<Vec<Vec<(&'static str, f64)>>, FuseError> {
+///         Ok(Vec::new())
+///     }
+///     fn finish(_: &(), _: &[f64]) -> f64 {
+///         0.0
+///     }
+///     fn normalise_weights(_: &()) -> bool {
+///         false
+///     }
+/// }
+/// ```
 pub trait Source<I>: sealed::Sealed + Sized {
     /// The method type that goes with this list type.
     type Method;

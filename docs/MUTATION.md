@@ -125,8 +125,11 @@ files and their tests have changed since; the old per-file numbers are not like 
 the equivalents already read in the step 4 table (the extra pass or iteration merges two empty runs). `sort.rs` timeouts
 (detected): `sort.rs:28:21` `l < mid` -> `>` in the merge loop, `sort.rs:49:19` `start += 2 * width` -> `*=`,
 `sort.rs:49:24` `2 * width` -> `2 / width`, and `sort.rs:52:15` `width *= 2` -> `/=`; the last three are the ones the
-November table lists, `sort.rs:28:21` is new to the record and also never terminates or runs past the timeout. No
-surviving mutant is a real gap, so no test was added.
+November table lists, and `sort.rs:28:21` is new to the record. Re-run alone on 2026-12-27 (`cargo mutants --file src/sort.rs
+--re "sort.rs:28:21: replace < with > "  --jobs 1 --timeout 600`, cargo-mutants 27.1.0, at `da7185d`, `CARGO_TARGET_DIR` unset): the
+unmutated baseline took 25 s to build and 10 s to test; the mutant was **caught by a failing test (exit 101) after 1.6 s of
+test time**, not by a timeout. The mutant terminates; the earlier run's timeout was a loaded-box artefact (the limit that run used
+was not recorded, so the load cause is inferred, not measured). No surviving mutant is a real gap, so no test was added.
 
 ## Re-run of `src/fuse.rs` after the eight new wrappers, at `--jobs 1` (2026-12-20)
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.21 - 2026-12-28 (allocated by pm-assist; docs, tests and an easyants card only, not breaking)
+
+- README and rustdoc claims listed and pinned by tests; easyants-card.toml added. No API change.
+
 ## 0.2.20 - 2026-12-27 (allocated by pm-assist; docs and tests only, not breaking)
 
 - README claims pinned by tests; README clarifications; no API change.
