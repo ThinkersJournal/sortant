@@ -4,6 +4,11 @@ Status: **read and approved by the PM with four amendments (A1-A4, folded in bel
 `Recommend:`. "rankops" means rankops 0.3.0 (`PROVENANCE.md`); line numbers refer to its `src/lib.rs` and come from a
 reading of the crate, not from running it. Where a decision is "decided and tested", the test is a row-4 deliverable.
 
+**Where the code differs from this note** (read against `src/` and `Cargo.toml` at `c501501`, 0.2.19):
+- The earlier wording ("a `Comparator<T>` that composes (`then`, `reverse`, `by_key`) and `rank_by` is a stable sort", D6) was incorrect; it now says the crate has no public `Comparator` type and no `rank_by`. It exports `sort::stable_sort_by` (the safe stable merge sort of A1) and `order::sort_scored`, and a caller's comparator enters through `Options::tie_break_by`.
+- The differential tests use `rankops = "=0.5.1"` as the dev-dependency in `Cargo.toml`; sections 6 and 7 name rankops 0.3.0, the version the crate's own code derives from (`PROVENANCE.md`).
+- The earlier wording ("Explain (rrf, combsum, combmnz, dbsf) | Port as one path", section 6) was incorrect; it now says `src/` has no explain function.
+
 Standard (CireSnave): every kept function documented and tested by us; no doc claim the code does not earn; nothing silent.
 
 ## 1. Scope and shape

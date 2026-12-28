@@ -1,0 +1,10 @@
+# Refreshed 2026-12-27T05:42Z: published sortant 0.2.14 on crates.io (control serde 1.0.230); excerpt and whole file identical in the crate and at origin/main d57a5ee;
+# tools/check-excerpts.mjs compiled the whole example against the published crate (green; self-test red then green). The card promises the published version only.
+name = "SortAnt"
+sentence = "Rank fusion: combine several ranked or scored lists into one, with RRF, Borda, CombSUM and more."
+status = "ready"
+install_url = "https://crates.io/crates/sortant"
+install_snippet = "cargo add sortant"
+docs = "https://github.com/ThinkersJournal/sortant"
+example_path = "examples/fuse_two_lists.rs"
+example_lines = [4, 13]
